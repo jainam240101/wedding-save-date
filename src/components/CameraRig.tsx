@@ -2,7 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import gsap from 'gsap'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { camera as cam, dawn, render, rise, timings, type CamKey } from '../config/scene'
+import { camera as cam, chapters, dawn, render, rise, timings, worlds, type CamKey } from '../config/scene'
 import { anim } from '../state/anim'
 import { useStore } from '../state/store'
 
@@ -15,7 +15,30 @@ const curves = (keys: CamKey[]) => ({
 })
 
 /** Section stops the reduced-motion mode snaps between (instead of flying). */
-const REDUCED_STOPS = [0, 0.36, 0.55, 0.82, 0.91, 1]
+const REDUCED_STOPS = [0, 0.4, 0.6, 1]
+
+/** Piecewise-linear lookup in [progress, value] pairs. */
+function interp(pairs: readonly (readonly [number, number])[], x: number) {
+  if (x <= pairs[0][0]) return pairs[0][1]
+  for (let i = 1; i < pairs.length; i++) {
+    const [x1, y1] = pairs[i]
+    const [x0, y0] = pairs[i - 1]
+    if (x <= x1) return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-6, x1 - x0)
+  }
+  return pairs[pairs.length - 1][1]
+}
+
+type ChapterKey = keyof typeof chapters
+const chapterCurves = Object.fromEntries(
+  (Object.keys(chapters) as ChapterKey[]).map((id) => {
+    const [ox, oy, oz] = worlds[id]
+    const keys = chapters[id].cam.map((k) => ({
+      pos: [k.pos[0] + ox, k.pos[1] + oy, k.pos[2] + oz] as [number, number, number],
+      target: [k.target[0] + ox, k.target[1] + oy, k.target[2] + oz] as [number, number, number],
+    }))
+    return [id, curves(keys)]
+  }),
+) as Record<ChapterKey, ReturnType<typeof curves>>
 
 /**
  * One rig drives the camera through every phase:
@@ -32,6 +55,7 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
   const t = useMemo(() => new THREE.Vector3(), [])
   const look = useMemo(() => new THREE.Vector3(), [])
   const lastStop = useMemo(() => ({ v: 0 }), [])
+  const camWorld = useMemo(() => ({ last: anim.chapter as string }), [])
 
   useFrame(({ clock }, dt) => {
     if (import.meta.env.DEV) (window as unknown as { __scene: THREE.Scene }).__scene = scene
@@ -49,7 +73,16 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
     intro.pos.points[0].set(0, cam.gate.y, dist)
     intro.target.points[0].set(0, cam.gate.targetY, 0)
 
-    if (phase === 'dwarka') {
+    const inChapter = phase === 'dwarka' && anim.chapter !== 'journey'
+    if (inChapter) {
+      // a page section with its own 3D world (story, haldi, …): camera follows that section
+      const id = anim.chapter as ChapterKey
+      anim.chapterP = reduced ? anim.chapterTarget : THREE.MathUtils.damp(anim.chapterP, anim.chapterTarget, 3, dt)
+      chapterCurves[id].pos.getPoint(anim.chapterP, p)
+      chapterCurves[id].target.getPoint(anim.chapterP, t)
+      anim.dawn = interp(chapters[id].daylight, anim.chapterP)
+      anim.scroll = anim.scrollTarget // the journey is complete while we're in a chapter
+    } else if (phase === 'dwarka') {
       // damp the raw scroll so the camera glides rather than jumps
       let s = reduced ? anim.scrollTarget : THREE.MathUtils.damp(anim.scroll, anim.scrollTarget, 2.4, dt)
       if (reduced) {
@@ -80,7 +113,12 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
       t.x += Math.sin(e * 0.7 + 2) * a * 0.5
     }
 
-    if (phase === 'dwarka' && !reduced) {
+    if (camWorld.last !== anim.chapter) {
+      // switching worlds happens behind an opaque band: jump straight there
+      camWorld.last = anim.chapter
+      camera.position.copy(p)
+      look.copy(t)
+    } else if (phase === 'dwarka' && !reduced) {
       camera.position.lerp(p, 1 - Math.exp(-6 * dt))
       look.lerp(t, 1 - Math.exp(-6 * dt))
     } else {
@@ -89,12 +127,15 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
     }
     camera.lookAt(look)
 
-    if (dawn.mode === 'morning') anim.dawn = 1
+    if (dawn.mode === 'morning' && !inChapter) anim.dawn = 1
 
     // fog follows the journey: tight around the shrine, open over the sea
     const fog = scene.fog as THREE.Fog | null
     const fogs = dawn.mode === 'morning' ? render.fogMorning : render.fog
-    if (fog) {
+    if (fog && inChapter) {
+      fog.near = 40
+      fog.far = 520
+    } else if (fog) {
       const k =
         phase === 'dwarka'
           ? THREE.MathUtils.smoothstep(anim.scroll, 0.12, 0.36)

@@ -437,3 +437,19 @@ export const marble = () =>
     x.putImageData(img, 0, 0)
     return toTexture(c, true)
   })
+
+/** Soft lawn grass with clover-ish variation. */
+export const grass = () =>
+  cached('grass', () => {
+    const S = 256
+    const n = fbm(S, S, 6, 4, 61)
+    const m = fbm(S, S, 24, 2, 62)
+    const [c, x] = canvas(S, S)
+    const img = x.createImageData(S, S)
+    for (let i = 0; i < S * S; i++) {
+      const k = 0.75 + n[i] * 0.35 + (m[i] - 0.5) * 0.25
+      img.data.set([70 * k, 118 * k, 52 * k, 255], i * 4)
+    }
+    x.putImageData(img, 0, 0)
+    return toTexture(c, true)
+  })

@@ -182,32 +182,83 @@ export const camera = {
   ] as CamKey[],
   /** Scene 2: scroll progress 0 → 1 travels along these. */
   scroll: [
-    { pos: [0, 1.8, -28.45], target: [0, 1.85, -31.2] }, //     0.00 sanctum
-    { pos: [0, 2.0, -23.0], target: [0, 1.8, -30] }, //          0.09 back out
-    { pos: [1.5, 2.3, -22.5], target: [20, 2.6, -24] }, //       0.18 turn right
-    { pos: [16, 3.2, -24], target: [64, 6, -26] }, //            0.27 toward the sea · Dwarka emerging
-    { pos: [31, 3.2, -25.5], target: [66, 16, -26] }, //         0.36 Dwarka risen
-    { pos: [41, 3.4, -24.8], target: [51.8, 3.3, -26] }, //      0.45 approach Radha-Krishna
-    { pos: [45.4, 3.5, -25.0], target: [51.8, 3.6, -26] }, //  0.55 Krishna · shloka
-    { pos: [45.7, 3.55, -27.4], target: [51.8, 3.6, -26] }, //   0.64 slow arc around them
-    { pos: [49, 17, -18], target: [68, 30, -26] }, //            0.73 climbing
-    { pos: [61, 35.3, -17], target: [70.5, 37.4, -26] }, //      0.82 the flag · names
-    { pos: [35, 5, -31], target: [64, 15, -26] }, //             0.91 save the date
-    { pos: [27, 6, -33], target: [64, 17, -26] }, //             1.00 end
+    { pos: [0, 1.8, -28.45], target: [0, 1.85, -31.2] }, //     0.0 sanctum
+    { pos: [0, 2.0, -23.0], target: [0, 1.8, -30] }, //          0.1 back out
+    { pos: [1.5, 2.3, -22.5], target: [20, 2.6, -24] }, //       0.2 turn right
+    { pos: [16, 3.2, -24], target: [64, 6, -26] }, //            0.3 toward the sea · Dwarka emerging
+    { pos: [31, 3.2, -25.5], target: [66, 16, -26] }, //         0.4 Dwarka risen
+    { pos: [41, 3.4, -24.8], target: [51.8, 3.3, -26] }, //      0.5 approach Radha-Krishna
+    { pos: [45.4, 3.5, -25.0], target: [51.8, 3.6, -26] }, //    0.6 Krishna · shloka
+    { pos: [45.7, 3.55, -27.4], target: [51.8, 3.6, -26] }, //   0.7 slow arc around them
+    { pos: [40, 26, 4], target: [14, 6, 62] }, //                0.8 rise up and over
+    { pos: [14, 9, 104], target: [14, 4, 55] }, //               0.9 above the palace courtyard
+    { pos: [14, 2.5, 86], target: [14, 3.6, 52] }, //            1.0 in the courtyard · family cards
   ] as CamKey[],
-  scrollPages: 9,
+  scrollPages: 10,
   /** Handheld sway amplitude (metres) and speed. */
   sway: { amp: 0.035, speed: 0.6 },
 } as const
 
+/**
+ * After the journey the page scrolls like a normal page; some sections are "chapters"
+ * with their own 3D world. Each world sits far from the others and is only visible while
+ * its chapter is on screen. Camera keyframes below are relative to the world's centre.
+ */
+export const worlds = {
+  palace: [14, 0, 62] as Vec3, // part of the journey world
+  story: [0, 0, -3000] as Vec3,
+  haldi: [3000, 0, 0] as Vec3,
+  mehendi: [-3000, 0, 0] as Vec3,
+  wedding: [0, 0, 3000] as Vec3,
+}
+
+export type ChapterId = 'journey' | 'story' | 'haldi' | 'mehendi' | 'wedding'
+
+export const chapters: Record<Exclude<ChapterId, 'journey'>, { cam: CamKey[]; daylight: [number, number][] }> = {
+  /** daylight: [progress, 0 night … 1 day] pairs, interpolated */
+  story: {
+    cam: [
+      { pos: [0, 9, 46], target: [0, 3, 0] },
+      { pos: [0, 6, 34], target: [0, 2.5, 0] },
+      { pos: [-6, 4.5, 22], target: [0, 2.2, 0] },
+      { pos: [5, 3.8, 15], target: [0, 2.4, 0] },
+      { pos: [0, 3.2, 11], target: [0, 2.6, 0] },
+    ],
+    daylight: [[0, 1], [0.3, 0.85], [0.48, 0.42], [0.62, 0.08], [1, 0]],
+  },
+  haldi: {
+    cam: [
+      { pos: [0, 5.5, 17], target: [0, 0.2, 0] },
+      { pos: [-4, 4.4, 11.5], target: [0, 0.1, -0.5] },
+      { pos: [3.5, 3.6, 9], target: [0, 0, -0.5] },
+    ],
+    daylight: [[0, 1], [1, 1]],
+  },
+  mehendi: {
+    cam: [
+      { pos: [0, 5.5, 17], target: [0, 0.4, 0] },
+      { pos: [4, 4.4, 11.5], target: [0, 0.3, -0.8] },
+      { pos: [-3.5, 3.8, 9.5], target: [0, 0.3, -1] },
+    ],
+    daylight: [[0, 1], [1, 0.95]],
+  },
+  wedding: {
+    cam: [
+      { pos: [0, 6, 34], target: [0, 4, 0] },
+      { pos: [-7, 4.2, 24], target: [0, 4, 0] },
+      { pos: [5, 3.6, 17], target: [0, 4.2, 0] },
+      { pos: [0, 3.2, 14], target: [0, 4.6, -4] },
+    ],
+    daylight: [[0, 0.55], [0.35, 0.2], [0.6, 0], [1, 0]],
+  },
+}
+
 /** Scroll ranges (0–1) for the Dwarka overlays. */
 export const sections = {
-  krishna: [0.5, 0.68],
-  names: [0.77, 0.87],
-  date: [0.89, 1.01],
+  krishna: [0.55, 0.75],
   /** leaves start drifting down around Radha-Krishna here */
-  leaves: [0.44, 0.6],
-  end: [0.97, 1.01],
+  leaves: [0.48, 0.6],
+
 } as const
 
 // ── Lights ───────────────────────────────────────────────────────────────────
@@ -231,7 +282,7 @@ export const brass = {
 // ── Dwarka rising from the sea ───────────────────────────────────────────────
 export const rise = {
   /** scroll range (0–1) over which the temple emerges */
-  range: [0.2, 0.37] as [number, number],
+  range: [0.2, 0.4] as [number, number],
   /** how deep it starts (metres below the surface) */
   depth: 44,
 } as const

@@ -10,7 +10,6 @@ import { Leaves, LyingFeathers } from '../components/Leaves'
 import { LivelyProp, OptionalModel } from '../components/Model'
 import { Flag } from '../components/Flag'
 import { Murti } from '../components/Murti'
-import { Petals } from '../components/Petals'
 import { Water } from '../components/Water'
 import { amalakaGeometry, kalashGeometry, nagaraTower, samvaranaGeometry } from '../lib/geometry'
 import { carvedSandstone, stoneTextures, windowGlow } from '../lib/textures'
@@ -289,7 +288,6 @@ export function Dwarka() {
       </RisingTemple>
       <Spray />
       <DiyaField positions={floating} bob scale={1.6} />
-      <Petals />
 
       <pointLight position={[40, 10, CZ + 2]} color={lights.templeUplight.color} intensity={t.uplight} distance={80} decay={2} />
       <pointLight position={[58, 24, CZ + 12]} color="#ffd9b0" intensity={t.shikhara} distance={60} decay={2} />

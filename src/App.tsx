@@ -9,7 +9,9 @@ import { Effects } from './components/Effects'
 import { Fallback } from './components/Fallback'
 import { Overlay } from './components/Overlay'
 import { ScrollArea } from './components/ScrollArea'
+import { Chapter } from './components/Chapter'
 import { Landscape } from './components/Landscape'
+import { Petals } from './components/Petals'
 import { Sky } from './components/Sky'
 import { assets, camera, colors, render } from './config/scene'
 import { BrassEnvironment } from './dev/MurtiPreview'
@@ -17,6 +19,8 @@ import { hasWebGL, useReducedMotion } from './lib/env'
 import { Dwarka } from './scenes/Dwarka'
 import { GaneshTemple } from './scenes/GaneshTemple'
 import { Gate } from './scenes/Gate'
+import { PalaceCourt } from './scenes/PalaceCourt'
+import { HaldiWorld, MehendiWorld, StoryWorld, WeddingWorld } from './scenes/Worlds'
 import { useStore } from './state/store'
 
 useGLTF.preload(assets.models.ganesha)
@@ -37,6 +41,7 @@ export default function App() {
   const [webgl] = useState(hasWebGL)
   const reduced = useReducedMotion()
   const lowPower = useStore((s) => s.lowPower)
+  const phase = useStore((s) => s.phase)
   const set = useStore((s) => s.set)
   const [dpr, setDpr] = useState<number>(Math.min(render.dprMax, window.devicePixelRatio || 1))
 
@@ -73,12 +78,33 @@ export default function App() {
         <Sky />
         <Suspense fallback={null}>
           <BrassEnvironment intensity={0.8} />
-          <Gate />
-          <GaneshTemple />
-          <Landscape />
-          <Dwarka />
+          <Chapter ids={['journey']}>
+            <Gate />
+            <GaneshTemple />
+            <Landscape />
+            <Dwarka />
+            <PalaceCourt />
+          </Chapter>
           <Ready />
         </Suspense>
+        {/* chapter worlds behind the page sections; built in the background after the gate */}
+        {phase !== 'loading' && (
+          <Suspense fallback={null}>
+            <Chapter ids={['story']}>
+              <StoryWorld />
+            </Chapter>
+            <Chapter ids={['haldi']}>
+              <HaldiWorld />
+            </Chapter>
+            <Chapter ids={['mehendi']}>
+              <MehendiWorld />
+            </Chapter>
+            <Chapter ids={['wedding']}>
+              <WeddingWorld />
+            </Chapter>
+          </Suspense>
+        )}
+        <Petals />
         <Effects />
       </Canvas>
       <ScrollArea />

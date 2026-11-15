@@ -2,8 +2,9 @@ import { useProgress } from '@react-three/drei'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useSound, enter } from '../audio/sound'
-import { copy, features, sections, timings } from '../config/scene'
+import { copy, sections, timings } from '../config/scene'
 import { anim } from '../state/anim'
+import { CornerFlags } from './CornerFlags'
 import { inRange, useStore } from '../state/store'
 
 const ease = [0.22, 0.61, 0.36, 1] as const
@@ -17,25 +18,18 @@ const fade = {
 /** Staggered lines delay their entrance, but must leave promptly (no inherited delay). */
 const exitNow = { opacity: 0, y: -10, filter: 'blur(6px)', transition: { duration: 0.6, delay: 0 } }
 
-type Section = 'none' | 'krishna' | 'names' | 'date'
+type Section = 'none' | 'krishna'
 
 /** Reads the non-reactive scroll value each frame; re-renders only when the section changes. */
 function useScrollSection() {
-  const [state, setState] = useState<{ section: Section; end: boolean; top: boolean }>({ section: 'none', end: false, top: true })
+  const [state, setState] = useState<{ section: Section; top: boolean }>({ section: 'none', top: true })
   useEffect(() => {
     let id = 0
     const tick = () => {
       const s = anim.scroll
-      const section: Section = inRange(s, sections.krishna)
-        ? 'krishna'
-        : inRange(s, sections.names)
-          ? 'names'
-          : inRange(s, sections.date)
-            ? 'date'
-            : 'none'
-      const end = inRange(s, sections.end)
-      const top = s < 0.02
-      setState((p) => (p.section === section && p.end === end && p.top === top ? p : { section, end, top }))
+      const section: Section = anim.chapter === 'journey' && inRange(s, sections.krishna) ? 'krishna' : 'none'
+      const top = anim.chapter === 'journey' && anim.scrollTarget < 0.02 && s < 0.02
+      setState((p) => (p.section === section && p.top === top ? p : { section, top }))
       id = requestAnimationFrame(tick)
     }
     id = requestAnimationFrame(tick)
@@ -63,7 +57,7 @@ export function Overlay() {
   const fadeKey = useStore((s) => s.fadeKey)
   const set = useStore((s) => s.set)
   const { muted, toggle } = useSound()
-  const { section, end, top } = useScrollSection()
+  const { section, top } = useScrollSection()
 
   const ring = () => {
     if (phase !== 'gate') return
@@ -158,42 +152,10 @@ export function Overlay() {
             </motion.p>
           </motion.div>
         )}
-        {phase === 'dwarka' && section === 'names' && (
-          <motion.div key="names" className="overlay top" {...fade}>
-            <div className="scrim" />
-            <h1 className="names">{copy.dwarka.names}</h1>
-            <p className="serif-italic">{copy.dwarka.namesSub}</p>
-          </motion.div>
-        )}
-        {phase === 'dwarka' && section === 'date' && (
-          <motion.div key="date" className="overlay top" {...fade}>
-            <div className="scrim" />
-            <p className="cinzel kicker">Save the date</p>
-            <h2 className="date">{copy.dwarka.date}</h2>
-            <p className="cinzel place">{copy.dwarka.place}</p>
-          </motion.div>
-        )}
       </AnimatePresence>
 
-      {/* Scene 3+ stub + attribution */}
-      <AnimatePresence>
-        {phase === 'dwarka' && end && (
-          <motion.footer key="end" className="end" {...fade}>
-            {!features.venueAndRsvp && <p className="cinzel soon">{copy.later.placeholder}</p>}
-            <p className="credits">
-              {copy.credits.text} ·{' '}
-              {copy.credits.links.map((l, i) => (
-                <span key={l.href}>
-                  {i > 0 && ' · '}
-                  <a href={l.href} target="_blank" rel="noreferrer">
-                    {l.label}
-                  </a>
-                </span>
-              ))}
-            </p>
-          </motion.footer>
-        )}
-      </AnimatePresence>
+
+      {phase !== 'loading' && <CornerFlags />}
 
       {phase !== 'loading' && phase !== 'gate' && (
         <button className="mute" onClick={toggle} aria-label={muted ? 'Unmute' : 'Mute'}>

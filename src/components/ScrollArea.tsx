@@ -1,27 +1,62 @@
 import { useEffect, useRef } from 'react'
-import { camera } from '../config/scene'
+import { camera, type ChapterId } from '../config/scene'
 import { anim } from '../state/anim'
 import { useStore } from '../state/store'
+import { PageSections } from './PageSections'
 
 /**
- * Native scroll layer over the canvas. Scroll moves the camera, not the page:
- * this element scrolls a tall empty spacer and we read its progress (0–1).
+ * Native scroll layer over the canvas. Scroll moves the camera, not the page — at first:
+ *
+ *  1. a tall empty spacer: scrolling it drives the 3D journey (anim.scrollTarget 0 → 1)
+ *  2. then real page sections scroll over the 3D background. Sections marked
+ *     `data-chapter="story|haldi|…"` switch the 3D world behind them; each is preceded by
+ *     a full-screen opaque band, so the switch happens while the screen is covered.
+ *
  * Locked (overflow hidden) until the Ganesh intro has finished.
  */
 export function ScrollArea() {
   const ref = useRef<HTMLDivElement>(null)
+  const spacer = useRef<HTMLDivElement>(null)
   const phase = useStore((s) => s.phase)
   const unlocked = phase === 'dwarka'
 
   useEffect(() => {
     const el = ref.current
     if (!el) return
+    let raf = 0
+    const measure = () => {
+      raf = 0
+      const vh = el.clientHeight
+      const top = el.scrollTop
+      const J = spacer.current?.offsetHeight ?? 1
+      // the journey finishes exactly as the first page section fills the screen
+      anim.scrollTarget = Math.min(1, Math.max(0, top / J))
+
+      let chapter: ChapterId = 'journey'
+      let p = 0
+      el.querySelectorAll<HTMLElement>('[data-chapter]').forEach((sec) => {
+        const r = sec.getBoundingClientRect()
+        const t = r.top - el.getBoundingClientRect().top
+        if (t <= vh) {
+          chapter = sec.dataset.chapter as ChapterId
+          p = Math.min(1, Math.max(0, -t / Math.max(1, r.height - vh)))
+        }
+      })
+      if (chapter !== anim.chapter) anim.chapterP = p // jump, don't glide, into a new world
+      anim.chapter = chapter
+      anim.chapterTarget = p
+    }
     const on = () => {
-      const max = el.scrollHeight - el.clientHeight
-      anim.scrollTarget = max > 0 ? el.scrollTop / max : 0
+      if (!raf) raf = requestAnimationFrame(measure)
     }
     el.addEventListener('scroll', on, { passive: true })
-    return () => el.removeEventListener('scroll', on)
+    window.addEventListener('resize', on)
+    measure()
+    return () => {
+      el.removeEventListener('scroll', on)
+      window.removeEventListener('resize', on)
+      if (raf) cancelAnimationFrame(raf)
+    }
   }, [])
 
   useEffect(() => {
@@ -30,7 +65,8 @@ export function ScrollArea() {
 
   return (
     <div ref={ref} className="scroll-area" style={{ overflowY: unlocked ? 'auto' : 'hidden' }}>
-      <div style={{ height: `${camera.scrollPages * 100}svh` }} />
+      <div ref={spacer} style={{ height: `${camera.scrollPages * 100}svh` }} />
+      {unlocked && <PageSections />}
     </div>
   )
 }

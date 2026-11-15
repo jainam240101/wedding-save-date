@@ -1,7 +1,7 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { colors, sections } from '../config/scene'
+import { colors } from '../config/scene'
 import { petalGeometry } from '../lib/geometry'
 import { anim } from '../state/anim'
 
@@ -66,7 +66,7 @@ export function Petals() {
     const mesh = ref.current
     if (!g || !mesh) return
     const t = clock.elapsedTime
-    const active = anim.scroll >= sections.date[0]
+    const active = performance.now() - anim.petalsAt < 9000 // a shower after the scratch card is revealed
 
     // the shower lives in camera space, so it frames the date wherever the camera is
     g.position.copy(camera.position)

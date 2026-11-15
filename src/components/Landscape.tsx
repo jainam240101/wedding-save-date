@@ -22,7 +22,7 @@ type RidgeOpts = {
 }
 
 /** A smooth, rugged mountain range drawn as an arc around the landscape centre. */
-function ridgeGeometry({ radius, from, to, peak, seed, low, high, centre = landscape.centre }: RidgeOpts) {
+export function ridgeGeometry({ radius, from, to, peak, seed, low, high, centre = landscape.centre }: RidgeOpts) {
   const segs = 260
   const rows = 14
   const r = rng(seed)
@@ -77,7 +77,7 @@ function ridgeGeometry({ radius, from, to, peak, seed, low, high, centre = lands
 
 // ── Trees ────────────────────────────────────────────────────────────────────
 
-function canopyGeometry() {
+export function canopyGeometry() {
   const r = rng(11)
   const parts = [
     [0, 0, 0, 1],
@@ -100,7 +100,7 @@ function canopyGeometry() {
   return g
 }
 
-function trunkGeometry() {
+export function trunkGeometry() {
   const g = new THREE.CylinderGeometry(0.12, 0.2, 1.9, 7)
   g.translate(0, 0.95, 0)
   return g
@@ -152,13 +152,14 @@ function palmFrondsGeometry() {
   return g
 }
 
-type Spot = { x: number; z: number; s: number; rot: number }
+export type Spot = { x: number; z: number; s: number; rot: number }
 
 const blocked = (x: number, z: number) =>
   (Math.abs(x) < 3.4 && z > -27 && z < 14) || // the path the camera glides along
   (Math.abs(x) < 5.5 && z > -38 && z <= -27) || // the shrine
   (x > -4 && x < 27 && z > -28.5 && z < -20) || // the turn toward the sea
-  (Math.abs(z) < 1.2 && Math.abs(x) < 16) // gate walls
+  (Math.abs(z) < 1.2 && Math.abs(x) < 16) || // gate walls
+  (x > -8 && x < 30 && z > 38 && z < 110) // the palace courtyard and the camera's way in
 
 function scatter(n: number, seed: number, area: { x: [number, number]; z: [number, number] }, size: [number, number]) {
   const r = rng(seed)
@@ -173,7 +174,7 @@ function scatter(n: number, seed: number, area: { x: [number, number]; z: [numbe
   return out
 }
 
-function Instanced({
+export function Instanced({
   geometry,
   material,
   spots,
@@ -208,7 +209,7 @@ function Instanced({
 
 const M = dawn.day.mountains
 
-const GREENS = ['#1e3a1d', '#284a23', '#33582b', '#1a3119', '#2d4f1f', '#3b5e2a']
+export const GREENS = ['#1e3a1d', '#284a23', '#33582b', '#1a3119', '#2d4f1f', '#3b5e2a']
 
 /** Mountains on the land side, trees inland, coconut palms along the shore. */
 export function Landscape() {
