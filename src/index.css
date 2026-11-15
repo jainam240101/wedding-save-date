@@ -1,0 +1,84 @@
+:root {
+  --midnight: #0a0920;
+  --gold: #e9c46a;
+  --ink: #f6ecd6;
+  --font-deva: 'Tiro Devanagari Sanskrit', serif;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-caps: 'Cinzel', 'Cormorant Garamond', serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: var(--midnight);
+  color: var(--ink);
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-serif);
+  /* svh = small viewport height: stable under the iOS Safari address bar */
+  min-height: 100svh;
+}
+
+.stage {
+  position: fixed !important;
+  inset: 0;
+  width: 100vw;
+  height: 100svh !important;
+  touch-action: none;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+}
+.overlay.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  text-align: center;
+  gap: 0.4rem;
+}
+
+.cinzel {
+  font-family: var(--font-caps);
+  letter-spacing: 0.25em;
+  color: var(--gold);
+  margin: 0;
+}
+.deva {
+  font-family: var(--font-deva);
+  font-size: 1.25rem;
+  margin: 0;
+}
+.small {
+  font-size: 0.8rem;
+  opacity: 0.6;
+  margin: 0;
+}
+
+.nowebgl {
+  display: grid;
+  place-items: center;
+  height: 100svh;
+  padding: 16px;
+  text-align: center;
+}
