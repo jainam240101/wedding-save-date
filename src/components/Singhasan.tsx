@@ -19,7 +19,7 @@ import { Garland } from './Garland'
 // Altar dimensions (metres), relative to the floor and the murti's x/z.
 const T1 = { w: 3.0, d: 2.0, h: 0.18, dz: -0.1 } // lower step
 const T2 = { w: 2.2, d: 1.6, h: 0.18, dz: -0.2 } // upper step
-const LOTUS_H = 0.14
+export const LOTUS_H = 0.14
 /** Height of the lotus seat's top above the floor: the murti stands here. */
 export const SEAT_HEIGHT = T1.h + T2.h + LOTUS_H
 
@@ -100,7 +100,7 @@ function pillarGeometry(h: number) {
 }
 
 /** Lotus seat: a gold disc ringed with upturned pink-gold petals. */
-function LotusSeat({ position, goldMat }: { position: Vec3; goldMat: THREE.Material }) {
+export function LotusSeat({ position, goldMat }: { position: Vec3; goldMat: THREE.Material }) {
   const petal = useMemo(() => {
     const g = new THREE.SphereGeometry(0.12, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2)
     g.scale(0.55, 1.1, 0.35)

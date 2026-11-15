@@ -56,6 +56,7 @@ Our Story (3D) → Celebrations: Haldi, Mehendi, Wedding (3D) → footer with cr
   positions/cameras/time-of-day in `worlds` + `chapters` in `scene.ts`. Each chapter is preceded by
   an opaque `.band` so the world switch happens off screen. `<Chapter ids>` hides inactive worlds.
 - Shared pieces (palace, chhatri, mandap, sacred fire, fireworks, figures): `src/components/Architecture.tsx`.
+- Murti decorations: Ganesha `src/components/Singhasan.tsx`, Radha-Krishna `src/components/KrishnaShringar.tsx`.
 - Our Story light effects (door light beams, orbs, spark trails, glowing paths): `src/scenes/StoryLights.tsx`;
   the whole sequence (lights travel → meet → become the couple → mandap → fire → 7 rounds) is the
   `STORY` timeline in `Worlds.tsx`, as fractions of the chapter scroll. `SacredFire` takes `ignite` (0…1).

@@ -6,6 +6,7 @@ import * as THREE from 'three'
 import { assets, dawn, lights, rise, world, type Vec3 } from '../config/scene'
 import { anim } from '../state/anim'
 import { DiyaField, row } from '../components/Diya'
+import { KrishnaShringar } from '../components/KrishnaShringar'
 import { Leaves, LyingFeathers } from '../components/Leaves'
 import { LivelyProp, OptionalModel } from '../components/Model'
 import { Flag } from '../components/Flag'
@@ -215,7 +216,6 @@ export function Dwarka() {
     () => [
       ...row([CX - 15 + 0.4, 1.02, CZ - 10], [CX - 15 + 0.4, 1.02, CZ + 10], 22),
       ...row([CX - 13 + 0.4, 2.02, CZ - 8], [CX - 13 + 0.4, 2.02, CZ + 8], 16).filter(([, , z]) => Math.abs(z - rz) > 3.2),
-      ...row([rx + 0.75, ry + 0.02, rz - 0.9], [rx + 0.75, ry + 0.02, rz + 0.9], 5),
     ],
     [rx, ry, rz],
   )
@@ -265,10 +265,8 @@ export function Dwarka() {
         <SmallShrine key={i} position={p} scale={0.85} />
       ))}
 
-      {/* Radha-Krishna on a lotus pedestal in front of the temple */}
-      <mesh material={tierMat} position={[rx, ry - 0.25, rz]}>
-        <cylinderGeometry args={[0.75, 0.85, 0.5, 32]} />
-      </mesh>
+      {/* Radha-Krishna on a decorated lotus pedestal (shringar) in front of the temple */}
+      <KrishnaShringar floor={ry - 0.5} murti={[rx, ry, rz]} facing={world.dwarka.rkRotY} />
       {arrived && (
         <Suspense fallback={null}>
           <Murti url={assets.models.radhaKrishna} height={world.dwarka.rkHeight} position={[rx, ry, rz]} rotationY={world.dwarka.rkRotY} paint />
