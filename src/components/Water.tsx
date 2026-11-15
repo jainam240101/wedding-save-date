@@ -1,7 +1,9 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo } from 'react'
 import * as THREE from 'three'
-import { colors, type Vec3 } from '../config/scene'
+import { colors, dawn, world, type Vec3 } from '../config/scene'
+import { anim } from '../state/anim'
+import { sunDirection } from './Sky'
 
 /**
  * Night water. Cheap enough for phones: no reflection render pass.
@@ -24,6 +26,11 @@ const frag = /* glsl */ `
   uniform vec3 uLightPos[3];
   uniform vec3 uLightCol[3];
   uniform vec3 uMoonDir;
+  uniform vec3 uSunDir;
+  uniform float uDawn;
+  uniform float uSurge;   // 0..1 how violently the water is moving as the temple rises
+  uniform vec2 uCentre;   // temple centre (xz)
+  uniform vec2 uHalf;     // temple footprint half-size (xz)
   uniform vec3 uFogColor;
   uniform float uFogNear;
   uniform float uFogFar;
@@ -37,12 +44,24 @@ const frag = /* glsl */ `
          + 0.07 * sin(dot(p, vec2(-0.39, -0.21)) * 23.0 + t * 3.4);
   }
 
+  float sdBox(vec2 p, vec2 b) {
+    vec2 d = abs(p) - b;
+    return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+  }
+
+  // base waves + rings radiating out from the rising temple
+  float waveH(vec2 p, float t) {
+    float d = max(sdBox(p - uCentre, uHalf), 0.0);
+    float rings = sin(d * 0.9 - t * 5.0) * exp(-d * 0.045) * 3.0 * uSurge;
+    return h(p, t) + rings;
+  }
+
   void main() {
     vec2 p = vWorld.xz;
     float e = 0.05;
     float t = uTime;
-    float dx = h(p + vec2(e, 0.0), t) - h(p - vec2(e, 0.0), t);
-    float dz = h(p + vec2(0.0, e), t) - h(p - vec2(0.0, e), t);
+    float dx = waveH(p + vec2(e, 0.0), t) - waveH(p - vec2(e, 0.0), t);
+    float dz = waveH(p + vec2(0.0, e), t) - waveH(p - vec2(0.0, e), t);
     vec3 N = normalize(vec3(-dx * 0.9, 2.0 * e * 6.0, -dz * 0.9));
     vec3 V = normalize(cameraPosition - vWorld);
     float fres = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
@@ -59,7 +78,16 @@ const frag = /* glsl */ `
       col += uLightCol[i] * s * 60.0 / (1.0 + d * 0.06);
     }
     vec3 Hm = normalize(uMoonDir + V);
-    col += vec3(0.75, 0.82, 1.0) * pow(max(dot(N, Hm), 0.0), 420.0) * 3.0;
+    col += vec3(0.75, 0.82, 1.0) * pow(max(dot(N, Hm), 0.0), 420.0) * 3.0 * (1.0 - uDawn);
+    // the rising sun lays a golden road across the sea
+    vec3 Hs = normalize(uSunDir + V);
+    col += vec3(1.0, 0.72, 0.42) * pow(max(dot(N, Hs), 0.0), 160.0) * 9.0 * uDawn;
+
+    // white water churning around the temple's base while it rises
+    float edge = sdBox(p - uCentre, uHalf);
+    float churn = 0.5 + 0.5 * sin(p.x * 3.1 + t * 6.0) * sin(p.y * 2.7 - t * 5.0);
+    float foam = exp(-abs(edge) * 0.35) * uSurge * (0.55 + 0.45 * churn);
+    col = mix(col, vec3(0.92, 0.9, 0.86) * (0.6 + 0.6 * uDawn), clamp(foam, 0.0, 0.85));
 
     float dist = length(cameraPosition - vWorld);
     float f = smoothstep(uFogNear, uFogFar, dist);
@@ -67,7 +95,8 @@ const frag = /* glsl */ `
   }
 `
 
-export function Water({ lights, moonDir }: { lights: { pos: Vec3; color: string }[]; moonDir: Vec3 }) {
+/** `rises`: this light belongs to the temple, so its reflection appears only as the temple surfaces. */
+export function Water({ lights, moonDir }: { lights: { pos: Vec3; color: string; rises?: boolean }[]; moonDir: Vec3 }) {
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -81,6 +110,11 @@ export function Water({ lights, moonDir }: { lights: { pos: Vec3; color: string 
           uLightPos: { value: lights.map((l) => new THREE.Vector3(...l.pos)) },
           uLightCol: { value: lights.map((l) => new THREE.Color(l.color)) },
           uMoonDir: { value: new THREE.Vector3(...moonDir).normalize() },
+          uSunDir: { value: new THREE.Vector3(1, 0, 0) },
+          uDawn: { value: 0 },
+          uSurge: { value: 0 },
+          uCentre: { value: new THREE.Vector2(world.dwarka.templePos[0], world.dwarka.templePos[2]) },
+          uHalf: { value: new THREE.Vector2(15, 11) },
           uFogColor: { value: new THREE.Color(colors.midnight) },
           uFogNear: { value: 30 },
           uFogFar: { value: 170 },
@@ -89,8 +123,19 @@ export function Water({ lights, moonDir }: { lights: { pos: Vec3; color: string 
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
+  const night = useMemo(() => ({ low: new THREE.Color(colors.indigo), high: new THREE.Color(colors.midnight) }), [])
+  const day = useMemo(() => ({ low: new THREE.Color(dawn.day.horizon), high: new THREE.Color(dawn.day.skyTop) }), [])
   useFrame(({ clock, scene }) => {
-    mat.uniforms.uTime.value = clock.elapsedTime
+    const u = mat.uniforms
+    u.uTime.value = clock.elapsedTime
+    u.uDawn.value = anim.dawn
+    sunDirection(anim.dawn, u.uSunDir.value)
+    u.uSkyLow.value.copy(night.low).lerp(day.low, anim.dawn)
+    u.uSkyHigh.value.copy(night.high).lerp(day.high, anim.dawn)
+    u.uDeep.value.set('#03041a').lerp(new THREE.Color('#1c2a4a'), anim.dawn)
+    // surge peaks mid-rise and calms as the temple settles
+    u.uSurge.value = Math.sin(Math.PI * anim.rise) ** 1.5 * (anim.rise < 1 ? 1 : 0)
+    lights.forEach((l, i) => u.uLightCol.value[i].set(l.color).multiplyScalar(l.rises ? anim.rise : 1))
     const fog = scene.fog as THREE.Fog | null
     if (fog) {
       mat.uniforms.uFogColor.value.copy(fog.color)
@@ -99,8 +144,8 @@ export function Water({ lights, moonDir }: { lights: { pos: Vec3; color: string 
     }
   })
   return (
-    <mesh material={mat} rotation-x={-Math.PI / 2} position={[150, -0.25, -26]}>
-      <planeGeometry args={[400, 400, 1, 1]} />
+    <mesh material={mat} rotation-x={-Math.PI / 2} position={[300, -0.25, -26]}>
+      <planeGeometry args={[1000, 1000, 1, 1]} />
     </mesh>
   )
 }

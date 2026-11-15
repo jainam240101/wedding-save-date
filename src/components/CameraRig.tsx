@@ -2,9 +2,12 @@ import { useFrame, useThree } from '@react-three/fiber'
 import gsap from 'gsap'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { camera as cam, render, timings, type CamKey } from '../config/scene'
+import { camera as cam, dawn, render, rise, timings, type CamKey } from '../config/scene'
 import { anim } from '../state/anim'
 import { useStore } from '../state/store'
+
+// Keep the scripted intro on real time even if a slow phone drops frames.
+gsap.ticker.lagSmoothing(0)
 
 const curves = (keys: CamKey[]) => ({
   pos: new THREE.CatmullRomCurve3(keys.map((k) => new THREE.Vector3(...k.pos)), false, 'centripetal'),
@@ -57,6 +60,9 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
         s = stop
       }
       anim.scroll = s
+      const r = THREE.MathUtils.smoothstep(s, rise.range[0], rise.range[1])
+      anim.rise = 1 - Math.pow(1 - r, 3) // ease out: surges up, settles gently
+      anim.dawn = THREE.MathUtils.smoothstep(s, dawn.range[0], dawn.range[1])
       journey.pos.getPoint(s, p)
       journey.target.getPoint(s, t)
     } else {

@@ -3,7 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import { useControls } from 'leva'
 import { Suspense, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { assets, lights, world, type Vec3 } from '../config/scene'
+import { assets, lights, rise, world, type Vec3 } from '../config/scene'
+import { anim } from '../state/anim'
 import { DiyaField, row } from '../components/Diya'
 import { Flag } from '../components/Flag'
 import { Murti } from '../components/Murti'
@@ -171,6 +172,44 @@ function Feathers() {
   )
 }
 
+/**
+ * Everything that belongs to the temple rises out of the sea together,
+ * driven by scroll (anim.rise). It starts fully submerged under the opaque water.
+ */
+function RisingTemple({ children }: { children: React.ReactNode }) {
+  const ref = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    const g = ref.current
+    if (!g) return
+    const r = anim.rise
+    g.position.y = -rise.depth * (1 - r)
+    g.visible = r > 0.001
+    // a slight sway while it forces its way up, settling to perfectly still
+    const sway = Math.sin(Math.PI * r) * 0.012
+    g.rotation.z = Math.sin(clock.elapsedTime * 1.3) * sway
+    g.rotation.x = Math.cos(clock.elapsedTime * 1.1) * sway * 0.6
+  })
+  return <group ref={ref}>{children}</group>
+}
+
+/** Mist and spray thrown up around the base while the temple rises. */
+function Spray() {
+  const ref = useRef<THREE.Group>(null)
+  useFrame(() => {
+    const g = ref.current
+    if (!g) return
+    const k = Math.sin(Math.PI * anim.rise) * (anim.rise < 1 ? 1 : 0)
+    g.visible = k > 0.02
+    g.scale.set(1, 0.4 + k * 0.8, 1)
+  })
+  return (
+    <group ref={ref} position={[CX, 2, CZ]}>
+      <Sparkles count={160} scale={[34, 6, 26]} size={6} speed={1.6} color="#e8eef8" opacity={0.9} noise={2} />
+      <Sparkles count={60} scale={[30, 3, 22]} position={[0, -1, 0]} size={12} speed={0.8} color="#b9c7dc" opacity={0.5} />
+    </group>
+  )
+}
+
 /** Dwarka by the sea: stepped jagati, multi-storey mandapa, nagara shikhara, flag, Radha-Krishna. */
 export function Dwarka() {
   const arrived = useStore((s) => s.arrived)
@@ -178,7 +217,7 @@ export function Dwarka() {
   const groundMat = useMemo(() => {
     const tex = stoneTextures('grey')
     const map = tex.map.clone()
-    map.repeat.set(40, 60)
+    map.repeat.set(110, 220)
     map.needsUpdate = true
     return new THREE.MeshStandardMaterial({ map, roughness: 0.95, color: '#6b6158' })
   }, [])
@@ -211,8 +250,8 @@ export function Dwarka() {
   return (
     <group>
       {/* land the Ganesh shrine stands on, ending at a stone ghat */}
-      <mesh material={groundMat} rotation-x={-Math.PI / 2} position={[(shore - 120) / 2, 0, -40]}>
-        <planeGeometry args={[shore + 120, 260]} />
+      <mesh material={groundMat} rotation-x={-Math.PI / 2} position={[(shore - 420) / 2, 0, -26]}>
+        <planeGeometry args={[shore + 420, 900]} />
       </mesh>
       <mesh material={tierMat} position={[shore - 0.4, -0.15, -40]}>
         <boxGeometry args={[0.8, 0.5, 260]} />
@@ -220,14 +259,15 @@ export function Dwarka() {
 
       <Water
         lights={[
-          { pos: [CX + 2, 9, CZ], color: '#ffb35c' },
-          { pos: [rx, ry + 0.6, rz], color: '#ff9a3c' },
-          { pos: [SANCTUM.x, 30, CZ], color: '#ffcf7a' },
+          { pos: [CX + 2, 9, CZ], color: '#ffb35c', rises: true },
+          { pos: [rx, ry + 0.6, rz], color: '#ff9a3c', rises: true },
+          { pos: [SANCTUM.x, 30, CZ], color: '#ffcf7a', rises: true },
         ]}
         moonDir={lights.moon.pos}
       />
 
-      {/* stepped jagati rising out of the water */}
+      <RisingTemple>
+      {/* stepped jagati */}
       {[
         [30, 22],
         [26, 18],
@@ -264,6 +304,8 @@ export function Dwarka() {
       <Sparkles count={50} scale={[6, 4, 6]} position={[rx, ry + 2, rz]} size={2.5} speed={0.2} color="#ffc36b" />
 
       <DiyaField positions={ghatDiyas} scale={1.4} />
+      </RisingTemple>
+      <Spray />
       <DiyaField positions={floating} bob scale={1.6} />
       <Petals />
 

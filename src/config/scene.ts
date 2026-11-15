@@ -95,7 +95,7 @@ export const render = {
   fog: {
     gate: { near: 10, far: 55 },
     ganesh: { near: 6, far: 45 },
-    dwarka: { near: 30, far: 170 },
+    dwarka: { near: 45, far: 320 },
   },
 } as const
 
@@ -161,7 +161,7 @@ export const camera = {
     { pos: [0, 1.66, -29.0], target: [0, 1.7, -31.2] }, //  0.00 sanctum
     { pos: [0, 2.0, -23.0], target: [0, 1.8, -30] }, //     0.11 back out
     { pos: [1.5, 2.3, -22.5], target: [20, 2.6, -24] }, //  0.22 turn right
-    { pos: [16, 2.6, -24], target: [64, 10, -26] }, //      0.33 toward the sea
+    { pos: [16, 3.2, -24], target: [64, 6, -26] }, //       0.33 toward the sea · Dwarka emerging
     { pos: [31, 3.2, -25.5], target: [66, 16, -26] }, //    0.44 Dwarka rises · blessing
     { pos: [45, 13, -17], target: [68, 28, -26] }, //       0.56 climbing
     { pos: [61, 37.5, -17], target: [70.5, 39.6, -26] }, // 0.67 the flag · names
@@ -195,10 +195,56 @@ export const lights = {
 
 // ── Brass look applied to the murtis (the GLBs ship as matte) ────────────────
 export const brass = {
-  tint: '#ffe2a8',
-  metalness: 0.88,
-  roughness: 0.3,
-  envMapIntensity: 1.4,
+  tint: '#ffffff',
+  metalness: 0,
+  roughness: 1,
+  envMapIntensity: 1.7,
+} as const
+
+// ── Dwarka rising from the sea ───────────────────────────────────────────────
+export const rise = {
+  /** scroll range (0–1) over which the temple emerges */
+  range: [0.24, 0.47] as [number, number],
+  /** how deep it starts (metres below the surface) */
+  depth: 44,
+} as const
+
+// ── Night → dawn as you travel to Dwarka ─────────────────────────────────────
+export const dawn = {
+  /** scroll range (0–1) over which the sky turns from night to sunrise */
+  range: [0.3, 0.86] as [number, number],
+  night: {
+    skyTop: '#0a0920',
+    horizon: '#1d1b4f',
+    fog: '#0a0920',
+    hemiSky: '#26306b',
+    hemiGround: '#1a0f08',
+    hemi: 0.35,
+  },
+  day: {
+    skyTop: '#3b4f96',
+    horizon: '#ffb07a',
+    fog: '#9c7183',
+    hemiSky: '#ffd9b8',
+    hemiGround: '#4a3324',
+    hemi: 0.95,
+  },
+  sun: {
+    color: '#ffc27e',
+    intensity: 2.4,
+    /** sun direction (east = +x, over the sea); y is elevation, animated from start → end */
+    dir: [1, 0, 0.42] as Vec3,
+    elevStart: -0.04,
+    elevEnd: 0.13,
+  },
+} as const
+
+// ── Landscape ────────────────────────────────────────────────────────────────
+export const landscape = {
+  /** centre the mountain arcs are drawn around */
+  centre: [10, 0, -26] as Vec3,
+  trees: 220,
+  palms: 46,
 } as const
 
 // ── Feature flags for later parts (venue / RSVP / personalised links) ────────

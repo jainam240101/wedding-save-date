@@ -9,8 +9,9 @@ import { Effects } from './components/Effects'
 import { Fallback } from './components/Fallback'
 import { Overlay } from './components/Overlay'
 import { ScrollArea } from './components/ScrollArea'
+import { Landscape } from './components/Landscape'
 import { Sky } from './components/Sky'
-import { assets, camera, colors, lights, render } from './config/scene'
+import { assets, camera, colors, render } from './config/scene'
 import { BrassEnvironment } from './dev/MurtiPreview'
 import { hasWebGL, useReducedMotion } from './lib/env'
 import { Dwarka } from './scenes/Dwarka'
@@ -65,8 +66,6 @@ export default function App() {
         />
         <color attach="background" args={[colors.midnight]} />
         <fog attach="fog" args={[colors.midnight, render.fog.gate.near, render.fog.gate.far]} />
-        <hemisphereLight args={[lights.hemi.sky, lights.hemi.ground, lights.hemi.intensity]} />
-        <directionalLight position={lights.moon.pos} color={lights.moon.color} intensity={lights.moon.intensity} />
 
         <CameraRig reduced={reduced} />
         <Director reduced={reduced} />
@@ -75,6 +74,7 @@ export default function App() {
           <BrassEnvironment intensity={0.8} />
           <Gate />
           <GaneshTemple />
+          <Landscape />
           <Dwarka />
           <Ready />
         </Suspense>

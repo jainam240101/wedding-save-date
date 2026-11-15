@@ -13,6 +13,10 @@ export const anim = {
   scrollTarget: 0,
   /** damped Dwarka scroll progress 0 → 1 (what the camera uses) */
   scroll: 0,
+  /** 0 submerged → 1 Dwarka fully risen */
+  rise: 0,
+  /** 0 night → 1 sunrise */
+  dawn: 0,
 }
 
 if (import.meta.env.DEV) (window as unknown as { __anim: typeof anim }).__anim = anim
