@@ -1,54 +1,87 @@
+import { PerformanceMonitor, useGLTF } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
-import { Stars } from '@react-three/drei'
-import { Leva, useControls } from 'leva'
-import { Suspense, useState } from 'react'
-import { camera, colors, render } from './config/scene'
-import { hasWebGL } from './lib/env'
+import { Leva } from 'leva'
+import { Suspense, useEffect, useState } from 'react'
+import * as THREE from 'three'
+import { preloadSound } from './audio/sound'
+import { CameraRig, Director } from './components/CameraRig'
+import { Effects } from './components/Effects'
+import { Fallback } from './components/Fallback'
+import { Overlay } from './components/Overlay'
+import { ScrollArea } from './components/ScrollArea'
+import { Sky } from './components/Sky'
+import { assets, camera, colors, lights, render } from './config/scene'
+import { BrassEnvironment } from './dev/MurtiPreview'
+import { hasWebGL, useReducedMotion } from './lib/env'
+import { Dwarka } from './scenes/Dwarka'
+import { GaneshTemple } from './scenes/GaneshTemple'
+import { Gate } from './scenes/Gate'
+import { useStore } from './state/store'
 
-/** The experience is a small state machine. Later steps add the real scenes. */
-export type Phase = 'loading' | 'gate' | 'ganesh' | 'dwarka'
+useGLTF.preload(assets.models.ganesha)
 
-function Placeholder() {
-  const t = useControls('Step 1', {
-    glow: { value: 2, min: 0, max: 10, step: 0.1 },
-    color: colors.gold,
-  })
-  return (
-    <mesh position={[0, 1.4, 0]}>
-      <icosahedronGeometry args={[0.6, 4]} />
-      <meshStandardMaterial color={t.color} emissive={t.color} emissiveIntensity={t.glow} />
-    </mesh>
-  )
+/** Mounted inside the main Suspense: when it renders, Scene 0 + 1 assets are ready. */
+function Ready() {
+  useEffect(() => {
+    // give the GPU a couple of frames to compile shaders before the doors are tappable
+    const id = window.setTimeout(() => {
+      if (useStore.getState().phase === 'loading') useStore.getState().setPhase('gate')
+    }, 400)
+    return () => window.clearTimeout(id)
+  }, [])
+  return null
 }
 
 export default function App() {
   const [webgl] = useState(hasWebGL)
+  const reduced = useReducedMotion()
+  const lowPower = useStore((s) => s.lowPower)
+  const set = useStore((s) => s.set)
+  const [dpr, setDpr] = useState<number>(Math.min(render.dprMax, window.devicePixelRatio || 1))
+
+  useEffect(() => preloadSound(), [])
+
+  if (!webgl) return <Fallback />
 
   return (
     <>
       <Leva collapsed hidden={!import.meta.env.DEV} />
-      {webgl ? (
-        <Canvas
-          className="stage"
-          dpr={[render.dprMin, render.dprMax]}
-          gl={{ antialias: true, powerPreference: 'high-performance' }}
-          camera={{ fov: camera.fov, position: camera.start.pos, near: 0.1, far: 400 }}
-        >
-          <color attach="background" args={[colors.midnight]} />
-          <fog attach="fog" args={[colors.midnight, render.fogNear, render.fogFar]} />
-          <Suspense fallback={null}>
-            <Stars radius={120} depth={40} count={2500} factor={3} fade speed={0.3} />
-            <Placeholder />
-          </Suspense>
-        </Canvas>
-      ) : (
-        <div className="nowebgl">WebGL unavailable — static fallback arrives in step 6.</div>
-      )}
-      <div className="overlay center">
-        <p className="cinzel">Jainam ✦ Toshita</p>
-        <p className="deva">॥ श्री गणेशाय नमः ॥</p>
-        <p className="small">Step 1 scaffold — canvas is live</p>
-      </div>
+      <Canvas
+        className="stage"
+        dpr={dpr}
+        gl={{ antialias: !lowPower, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: render.exposure }}
+        camera={{ fov: camera.fovLandscape, near: 0.1, far: 900, position: [0, camera.gate.y, 8] }}
+      >
+        <PerformanceMonitor
+          onDecline={() => {
+            setDpr((d) => Math.max(render.dprMin, d - 0.25))
+            set({ lowPower: true })
+          }}
+          flipflops={2}
+          onFallback={() => {
+            setDpr(render.dprMin)
+            set({ lowPower: true })
+          }}
+        />
+        <color attach="background" args={[colors.midnight]} />
+        <fog attach="fog" args={[colors.midnight, render.fog.gate.near, render.fog.gate.far]} />
+        <hemisphereLight args={[lights.hemi.sky, lights.hemi.ground, lights.hemi.intensity]} />
+        <directionalLight position={lights.moon.pos} color={lights.moon.color} intensity={lights.moon.intensity} />
+
+        <CameraRig reduced={reduced} />
+        <Director reduced={reduced} />
+        <Sky />
+        <Suspense fallback={null}>
+          <BrassEnvironment intensity={0.8} />
+          <Gate />
+          <GaneshTemple />
+          <Dwarka />
+          <Ready />
+        </Suspense>
+        <Effects />
+      </Canvas>
+      <ScrollArea />
+      <Overlay />
     </>
   )
 }

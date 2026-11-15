@@ -33,4 +33,13 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 - `src/components/` — Murti, Diya, Flag, Water, Petals, Overlay
 - `src/audio/sound.ts` — Howler wrapper + mute state
 - `src/lib/guest.ts` — `?g=<code>` stub for personalised links (later part)
-- Dev-only routes use the hash, e.g. `#/compare` (step 3)
+- `src/components/CameraRig.tsx` — camera for every phase + `Director` (GSAP: bell → doors → glide)
+- `src/components/ScrollArea.tsx` — native scroll layer; scroll drives the camera (locked until the intro ends)
+- `src/state/store.ts` (zustand: phase loading→gate→opening→ganesh→dwarka) · `src/state/anim.ts` (per-frame values)
+- Dev-only routes use the hash: `#/murti` shows both murtis with the brass sliders
+
+## Flow
+Loading (real progress) → Gate (tap anywhere rings the bell) → doors open + flute → automatic glide into the
+Ganesh sanctum → shloka → scroll unlocks → Dwarka: blessing → flag + names → Radha-Krishna → date + petals →
+"Venue & RSVP — coming soon" + credits. Text ranges are `sections` in `scene.ts`; camera stops are `camera.scroll`.
+In dev, `window.__anim` exposes live animation values (scroll, intro, doors).
