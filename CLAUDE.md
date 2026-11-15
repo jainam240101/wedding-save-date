@@ -23,7 +23,7 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 - Always reference public files through `asset()` from `scene.ts` so the GitHub Pages base path is applied.
 
 ## Deploy
-- Push to `main` → `.github/workflows/deploy.yml` builds and publishes to GitHub Pages.
+- Deploys are **manual**: Actions tab → "Deploy to GitHub Pages" → Run workflow (pushes do not deploy).
 - One-time: repo Settings → Pages → Source: **GitHub Actions**.
 - The workflow sets `VITE_BASE=/<repo-name>/` automatically (or `/` for a `<user>.github.io` repo).
 
