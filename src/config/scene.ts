@@ -183,9 +183,11 @@ export const camera = {
   /** Scene 2: scroll progress 0 → 1 travels along these. */
   scroll: [
     { pos: [0, 1.8, -28.45], target: [0, 1.85, -31.2] }, //     0.0 sanctum
-    { pos: [0, 2.0, -23.0], target: [0, 1.8, -30] }, //          0.1 back out
-    { pos: [1.5, 2.3, -22.5], target: [20, 2.6, -24] }, //       0.2 turn right
-    { pos: [16, 3.2, -24], target: [64, 6, -26] }, //            0.3 toward the sea · Dwarka emerging
+    { pos: [0, 2.0, -24.2], target: [0, 1.8, -30] }, //          0.1 back out of the sanctum
+    // 0.2–0.3 curve right in front of the temple steps and round the END of the verandah
+    // colonnade (it ends at z ≈ −24.6), so the camera never cuts through its back wall
+    { pos: [3.4, 2.4, -25.6], target: [20, 2.6, -26.5] }, //     0.2 turn right
+    { pos: [16, 3.2, -26], target: [64, 6, -26] }, //            0.3 toward the sea · Dwarka emerging
     { pos: [31, 3.2, -25.5], target: [66, 16, -26] }, //         0.4 Dwarka risen
     { pos: [41, 3.4, -24.8], target: [51.8, 3.3, -26] }, //      0.5 approach Radha-Krishna
     { pos: [45.4, 3.5, -25.0], target: [51.8, 3.6, -26] }, //    0.6 Krishna · shloka
