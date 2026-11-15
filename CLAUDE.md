@@ -15,7 +15,9 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
   which returns the default values from each `useControls` schema.
 
 ## Assets (supplied by you, not committed)
-- `public/models/raw/` — Sketchfab downloads (glTF/GLB). Optimise with `scripts/optimize-models.sh` (step 3) → `public/models/*.glb`.
+- `raw/models/ganesha.glb`, `raw/models/radha-krishna.glb` — Sketchfab GLB downloads (4k textures). Git-ignored, outside `public/`.
+  `npm run optimize` → `public/models/*.glb` (~150k tris, ≤2048 WebP textures, meshopt). Tune with `TARGET_TRIS=…`, `TEXTURE_SIZE=…`, `SIMPLIFY_ERROR=…`.
+  `npm run model-stats -- <file.glb>` prints triangles / textures / size.
 - `public/audio/bell.mp3`, `public/audio/flute.mp3` — missing files fall back to silence.
 - `public/hdr/night.hdr` — optional; a drei preset is used otherwise.
 - Always reference public files through `asset()` from `scene.ts` so the GitHub Pages base path is applied.

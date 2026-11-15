@@ -23,6 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 
-# raw Sketchfab downloads are ~2M tris each — never commit them
-public/models/raw/*
-!public/models/raw/.gitkeep
+# raw Sketchfab downloads are ~2M tris / 130 MB each — never commit them.
+# They live outside public/ so they are never copied into the build either.
+raw/models/*
+!raw/models/.gitkeep
