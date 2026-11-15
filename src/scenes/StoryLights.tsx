@@ -289,3 +289,105 @@ export function Orb({
   })
   return <sprite ref={ref} material={mat} renderOrder={12} />
 }
+
+/**
+ * One ember of light per figure, flying in an arc from the figure into the fire.
+ * `t` (0…1, read every frame): 0 at the figure, 1 in the fire; hidden outside (0, 1).
+ */
+export function Embers({
+  from,
+  to,
+  colors,
+  t,
+  chapter,
+}: {
+  from: React.RefObject<THREE.Group | null>[]
+  to: Vec3
+  colors: string[]
+  t: () => number
+  chapter: ChapterId
+}) {
+  const refs = useRef<(THREE.Sprite | null)[]>([])
+  const mats = useMemo(
+    () =>
+      colors.map(
+        (c) =>
+          new THREE.SpriteMaterial({
+            map: radialGlow(),
+            color: new THREE.Color(c).multiplyScalar(3),
+            transparent: true,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          }),
+      ),
+    [colors],
+  )
+  const a = useMemo(() => new THREE.Vector3(), [])
+  const b = useMemo(() => new THREE.Vector3(...to), [to])
+  useFrame(({ clock }) => {
+    if (anim.chapter !== chapter) return
+    const k = t()
+    from.forEach((f, i) => {
+      const s = refs.current[i]
+      if (!s || !f.current) return
+      s.visible = k > 0 && k < 1
+      if (!s.visible) return
+      f.current.getWorldPosition(a)
+      a.y += 1.05
+      const e = k * k * (3 - 2 * k)
+      s.position.lerpVectors(a, b, e)
+      s.position.y += Math.sin(Math.PI * e) * 0.9
+      s.scale.setScalar(0.55 + 0.12 * Math.sin(clock.elapsedTime * 20 + i))
+    })
+  })
+  return (
+    <group>
+      {mats.map((m, i) => (
+        <sprite key={i} ref={(el) => void (refs.current[i] = el)} material={m} renderOrder={12} visible={false} />
+      ))}
+    </group>
+  )
+}
+
+/** A ring of light spreading across the ground from `position`; `t` 0…1 (hidden outside (0, 1)). */
+export function LightWave({ position, color, t, chapter, radius = 14 }: { position: Vec3; color: string; t: () => number; chapter: ChapterId; radius?: number }) {
+  const ref = useRef<THREE.Mesh>(null)
+  const mat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        uniforms: { uT: { value: 0 }, uColor: { value: new THREE.Color(color) } },
+        vertexShader: /* glsl */ `
+          varying vec2 vUv;
+          void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+        `,
+        fragmentShader: /* glsl */ `
+          uniform float uT; uniform vec3 uColor; varying vec2 vUv;
+          void main() {
+            float r = length(vUv - 0.5) * 2.0;       // 0 centre … 1 edge
+            float front = uT;                         // the ring's radius
+            float ring = exp(-pow((r - front) / 0.035, 2.0));
+            float inside = (1.0 - smoothstep(0.0, max(front, 0.001), r)) * 0.18;
+            float a = (ring + inside) * (1.0 - uT) * 2.2;
+            gl_FragColor = vec4(uColor * a, 1.0);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        polygonOffset: true,
+        polygonOffsetFactor: -3,
+      }),
+    [color],
+  )
+  useFrame(() => {
+    if (anim.chapter !== chapter || !ref.current) return
+    const k = t()
+    ref.current.visible = k > 0 && k < 1
+    mat.uniforms.uT.value = k
+  })
+  return (
+    <mesh ref={ref} material={mat} position={position} rotation-x={-Math.PI / 2} renderOrder={6} visible={false}>
+      <planeGeometry args={[radius * 2, radius * 2]} />
+    </mesh>
+  )
+}

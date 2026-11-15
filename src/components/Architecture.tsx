@@ -147,12 +147,17 @@ export function Palace({
   )
 }
 
-/** Big flickering fire for a havan kund: a cluster of flame billboards + light + sparks. */
-export function SacredFire({ position, intensity = 1, size = 0.32 }: { position: Vec3; intensity?: Live; size?: number }) {
+/**
+ * Big flickering fire for a havan kund: a cluster of flame billboards + light + sparks.
+ * `ignite` (0…1, optional) animates the fire catching: a smoulder, then the flames leap up
+ * past full height in a flash of light and sparks, and settle.
+ */
+export function SacredFire({ position, intensity = 1, size = 0.32, ignite = 1 }: { position: Vec3; intensity?: Live; size?: number; ignite?: Live }) {
   const mat = useFlameMaterial(size, 3.2)
   const flames = useRef<THREE.InstancedMesh>(null)
   const light = useRef<THREE.PointLight>(null)
   const sparks = useRef<THREE.Points>(null)
+  const flash = useRef<THREE.Sprite>(null)
   const geo = useMemo(() => {
     const g = new THREE.PlaneGeometry(1, 1)
     g.translate(0, 0.5, 0)
@@ -160,17 +165,25 @@ export function SacredFire({ position, intensity = 1, size = 0.32 }: { position:
     return g
   }, [])
   const offsets: Vec3[] = [[0, 0, 0], [0.12, 0, 0.05], [-0.12, 0, -0.04], [0.05, 0, -0.12], [-0.06, 0, 0.12], [0, 0.05, 0]]
-  useLayoutEffect(() => {
-    const m = new THREE.Matrix4()
+  const m = useMemo(() => new THREE.Matrix4(), [])
+  const placeFlames = (g: number, t: number) => {
     offsets.forEach((o, i) => {
-      m.makeScale(i === 5 ? 1.4 : 1, i === 5 ? 1.5 : 1, 1).setPosition(...o)
+      // flames catch one after another, the centre one last and tallest
+      const own = g * THREE.MathUtils.smoothstep(g, i * 0.04, i * 0.04 + 0.15)
+      const lick = g === 1 ? 1 : 1 + 0.12 * Math.sin(t * 11 + i * 2.1)
+      const sx = (i === 5 ? 1.4 : 1) * own * lick
+      const sy = (i === 5 ? 1.5 : 1) * own * lick
+      m.makeScale(Math.max(sx, 1e-3), Math.max(sy, 1e-3), 1).setPosition(o[0], o[1], o[2])
       flames.current!.setMatrixAt(i, m)
     })
     flames.current!.instanceMatrix.needsUpdate = true
+  }
+  useLayoutEffect(() => {
+    placeFlames(1, 0)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   const sparkGeo = useMemo(() => {
-    const n = 40
+    const n = 70
     const g = new THREE.BufferGeometry()
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3))
     g.userData.seeds = Array.from({ length: n }, (_, i) => [(i * 0.618) % 1, (i * 0.414) % 1, (i * 0.732) % 1])
@@ -180,27 +193,59 @@ export function SacredFire({ position, intensity = 1, size = 0.32 }: { position:
     () => new THREE.PointsMaterial({ color: '#ffb347', size: 0.05, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, map: radialGlow() }),
     [],
   )
+  const flashMat = useMemo(
+    () =>
+      new THREE.SpriteMaterial({
+        map: radialGlow(),
+        color: new THREE.Color('#ffb45c').multiplyScalar(3),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        opacity: 0,
+      }),
+    [],
+  )
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     mat.uniforms.uTime.value = t
-    const k = Math.max(0, read(intensity))
-    mat.uniforms.uIntensity.value = 3.2 * k
-    if (flames.current) flames.current.visible = k > 0.02
-    if (light.current) light.current.intensity = 14 * k * (0.85 + Math.sin(t * 13) * 0.08 + Math.sin(t * 7.3) * 0.07)
+    const ig = THREE.MathUtils.clamp(read(ignite), 0, 1)
+    // 0 → 0.3: embers arrive (handled by the chapter); 0.3 → 0.45 a smoulder; then the flames leap
+    const smoulder = THREE.MathUtils.smoothstep(ig, 0.3, 0.45)
+    const leap = THREE.MathUtils.smoothstep(ig, 0.42, 0.75)
+    const growth = ig >= 1 ? 1 : smoulder * 0.25 + leap * 0.75 + Math.sin(Math.PI * leap) * 0.55 // overshoot, then settle
+    const k = Math.max(0, read(intensity)) * Math.min(1, smoulder * 0.5 + leap)
+    mat.uniforms.uIntensity.value = 3.2 * k * (1 + Math.sin(Math.PI * leap) * 0.6)
+    if (flames.current) {
+      flames.current.visible = k > 0.02
+      if (ig < 1 || growth !== 1) placeFlames(growth, t)
+    }
+    const burst = Math.sin(Math.PI * leap) // 0 → 1 → 0 while the fire leaps up
+    if (light.current) light.current.intensity = 14 * k * (1 + burst * 1.5) * (0.85 + Math.sin(t * 13) * 0.08 + Math.sin(t * 7.3) * 0.07)
+    if (flash.current) {
+      flash.current.visible = burst > 0.01
+      flash.current.scale.setScalar(1 + leap * 5)
+      flashMat.opacity = burst * 0.9
+    }
     const pos = sparkGeo.attributes.position as THREE.BufferAttribute
     const seeds = sparkGeo.userData.seeds as number[][]
+    const spread = 1 + burst * 5
+    const n = seeds.length
     seeds.forEach(([a, b, c], i) => {
       const life = (t * (0.35 + a * 0.3) + b) % 1
-      pos.setXYZ(i, Math.sin(c * 40 + t) * 0.15 * life, 0.2 + life * 1.6, Math.cos(a * 40 + t) * 0.15 * life)
+      // only some sparks while burning steadily, all of them in the burst
+      const on = i < n * (0.55 + burst * 0.45) ? 1 : 0
+      pos.setXYZ(i, Math.sin(c * 40 + t) * 0.15 * life * spread, (0.2 + life * 1.6 * (1 + burst)) * on - (1 - on) * 50, Math.cos(a * 40 + t) * 0.15 * life * spread)
     })
     pos.needsUpdate = true
     sparkMat.opacity = k
+    sparkMat.size = 0.05 * (1 + burst * 1.5)
     if (sparks.current) sparks.current.visible = k > 0.02
   })
   return (
     <group position={position}>
       <instancedMesh ref={flames} args={[geo, mat, offsets.length]} frustumCulled={false} renderOrder={10} />
       <points ref={sparks} geometry={sparkGeo} material={sparkMat} frustumCulled={false} />
+      <sprite ref={flash} material={flashMat} position={[0, 0.5, 0]} renderOrder={12} />
       <pointLight ref={light} position={[0, 0.6, 0]} color="#ff9a3c" intensity={0} distance={14} decay={2} />
     </group>
   )
@@ -278,12 +323,15 @@ export function Mandap({
   position,
   lights = 1,
   fire = 1,
+  ignite = 1,
   canopy = '#b3122a',
   drape = '#f6d7a7',
 }: {
   position: Vec3
   lights?: Live
   fire?: Live
+  /** 0…1: the fire catching (see SacredFire) */
+  ignite?: Live
   canopy?: string
   drape?: string
 }) {
@@ -369,7 +417,7 @@ export function Mandap({
         <cylinderGeometry args={[0.55, 0.42, 0.36, 4, 1]} />
         <meshStandardMaterial color="#9a4a22" roughness={0.9} />
       </mesh>
-      <SacredFire position={[0, 0.72, 0]} intensity={fire} />
+      <SacredFire position={[0, 0.72, 0]} intensity={fire} ignite={ignite} />
       {/* cushions for the couple */}
       {[-1.1, 1.1].map((x) => (
         <mesh key={x} position={[x, 0.5, 1.2]}>

@@ -56,5 +56,6 @@ Our Story (3D) → Celebrations: Haldi, Mehendi, Wedding (3D) → footer with cr
   an opaque `.band` so the world switch happens off screen. `<Chapter ids>` hides inactive worlds.
 - Shared pieces (palace, chhatri, mandap, sacred fire, fireworks, figures): `src/components/Architecture.tsx`.
 - Our Story light effects (door light beams, orbs, spark trails, glowing paths): `src/scenes/StoryLights.tsx`;
-  timing of each effect is in `StoryWorld` (`Worlds.tsx`), as fractions of the chapter scroll.
+  the whole sequence (lights travel → meet → become the couple → mandap → fire → 7 rounds) is the
+  `STORY` timeline in `Worlds.tsx`, as fractions of the chapter scroll. `SacredFire` takes `ignite` (0…1).
 - In dev, `window.__anim`, `window.__store` and `window.__scene` expose live state for debugging.

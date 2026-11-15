@@ -69,10 +69,10 @@ export const story = {
   kicker: 'दो दिल, एक राह',
   captions: [
     { at: 0.04, title: 'Two homes', text: 'Two families, two cities, two hearts — each on its own path. (TODO: your story)' },
-    { at: 0.28, title: 'Paths cross', text: 'And then, one day, those paths found each other. (TODO)' },
-    { at: 0.5, title: 'As the sun set', text: 'Conversations turned into evenings, evenings into forever. (TODO)' },
-    { at: 0.7, title: 'Under the moon', text: 'A promise made under a sky full of stars. (TODO)' },
-    { at: 0.86, title: 'Saat phere', text: 'Now, with the sacred fire as witness, we begin our journey together.' },
+    { at: 0.3, title: 'Paths cross', text: 'And then, one day, those paths found each other. (TODO)' },
+    { at: 0.45, title: 'As the sun set', text: 'Conversations turned into evenings, evenings into forever. (TODO)' },
+    { at: 0.6, title: 'Under the moon', text: 'A promise made under a sky full of stars. (TODO)' },
+    { at: 0.72, title: 'Saat phere', text: 'Now, with the sacred fire as witness, we begin our journey together.' },
   ],
 } as const
 

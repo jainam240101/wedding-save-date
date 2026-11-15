@@ -9,7 +9,7 @@ import { Garland } from '../components/Garland'
 import { canopyGeometry, GREENS, Instanced, ridgeGeometry, trunkGeometry, type Spot } from '../components/Landscape'
 import { leafGeometry, marigoldGeometry } from '../lib/geometry'
 import { FlowerBed } from './Verandah'
-import { GlowPath, LightBeam, Orb, SoulTrail } from './StoryLights'
+import { Embers, GlowPath, LightBeam, LightWave, Orb, SoulTrail } from './StoryLights'
 import { grass, stoneTextures } from '../lib/textures'
 import { anim } from '../state/anim'
 
@@ -93,17 +93,41 @@ function Paving({ centre, size, tint }: { centre: Vec3; size: [number, number]; 
 
 const at = (c: Vec3, x: number, y: number, z: number): Vec3 => [c[0] + x, c[1] + y, c[2] + z]
 
+/**
+ * Timeline of the Our Story chapter, as fractions of its scroll (0…1).
+ * Two lights leave the palaces, cross the garden and meet; they swirl round each other and
+ * become the couple, who walk into the mandap, light the sacred fire together and walk the
+ * seven rounds round it; each round lights a lamp, and the mandap glows brighter.
+ */
+const STORY = {
+  beam: [0.0, 0.05, 0.12, 0.2], // columns of light at the doors: in, in, out, out
+  orbIn: [0.01, 0.06],
+  lift: [0.015, 0.075],
+  travel: [0.08, 0.34], // the two lights cross the garden
+  swirl: [0.34, 0.44], // they meet and circle each other
+  form: [0.43, 0.5], // the lights become two people
+  into: [0.52, 0.62], // walk into the mandap
+  ignite: [0.62, 0.71], // embers fly into the kund; the fire catches
+  pheras: [0.72, 0.97], // seven rounds
+  wave: [0.965, 1.0], // a ring of light spreads out when the seventh round ends
+} as const
+const ROUNDS = 7
+
 export function StoryWorld() {
   const C = worlds.story
   const groom = useRef<THREE.Group>(null)
   const bride = useRef<THREE.Group>(null)
-  const live = useRef({ p: 0, lights: 0, fire: 0, beam: 0, orb: 0, lift: 0, trail: 0, walk: 0, into: 0, reveal: 0 })
+  // the lights (souls): they travel alone, then stay with the figures
+  const soulG = useRef<THREE.Group>(null)
+  const soulB = useRef<THREE.Group>(null)
+  const live = useRef({ p: 0, lights: 0, fire: 0, ignite: 0, beam: 0, orb: 0, lift: 0, trail: 0, travel: 0, into: 0, reveal: 0, rounds: 0, wave: 0 })
 
   // path points: from each palace door to the meeting place, then into the mandap
   const doors = { groom: new THREE.Vector3(...at(C, -9.6, 0, -4.4)), bride: new THREE.Vector3(...at(C, 9.6, 0, -4.4)) }
   const meet = { groom: new THREE.Vector3(...at(C, -0.9, 0, 6.2)), bride: new THREE.Vector3(...at(C, 0.9, 0, 6.2)) }
   const seat = { groom: new THREE.Vector3(...at(C, -1.1, 0.42, 1.25)), bride: new THREE.Vector3(...at(C, 1.1, 0.42, 1.25)) }
   const fire = new THREE.Vector3(...at(C, 0, 0.42, 0))
+  const mid = new THREE.Vector3(...at(C, 0, 0, 6.2))
   const L1 = doors.groom.distanceTo(meet.groom)
   const L2 = meet.groom.distanceTo(seat.groom)
 
@@ -116,42 +140,67 @@ export function StoryWorld() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
-  /** each path lamp catches fire as a soul walks past it; the front row lights from the centre out once they meet */
+  /** each path lamp catches fire as a light passes it; the front row lights from the centre out when they meet */
   const lanternLit = (i: number) => {
-    const { walk, p } = live.current
+    const { travel, p } = live.current
     if (i < 18) {
       const k = (i % 9) / 9
-      return smooth(walk, k, k + 0.07)
+      return smooth(travel, k, k + 0.07)
     }
     const j = Math.abs(i - 20)
-    return smooth(p, 0.47 + j * 0.02, 0.5 + j * 0.02)
+    return smooth(p, STORY.swirl[0] + 0.02 + j * 0.015, STORY.swirl[0] + 0.05 + j * 0.015)
   }
+  // seven lamps round the fire, one lit by each round
+  const roundLamps = useMemo(
+    () =>
+      Array.from({ length: ROUNDS }, (_, i) => {
+        const a = Math.PI / 2 + (i / ROUNDS) * Math.PI * 2
+        return at(C, Math.cos(a) * 2.45, 0.44, Math.sin(a) * 2.45)
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+  const roundLit = (i: number) => smooth(live.current.rounds, i + 0.75, i + 1)
 
-  const place = (g: THREE.Group | null, who: 'groom' | 'bride', p: number, t: number) => {
-    if (!g) return
+  const v = useMemo(() => new THREE.Vector3(), [])
+  const place = (g: THREE.Group | null, soul: THREE.Group | null, who: 'groom' | 'bride', p: number, t: number) => {
+    if (!g || !soul) return
     const side = who === 'groom' ? -1 : 1
-    const { walk, into } = live.current
-    const v = new THREE.Vector3().lerpVectors(doors[who], meet[who], walk)
-    v.lerp(seat[who], into)
-    let facing = Math.atan2(meet[who].x - doors[who].x, meet[who].z - doors[who].z)
-    if (walk >= 1 && into <= 0) facing = side < 0 ? Math.PI / 2 : -Math.PI / 2 // face each other
-    if (into > 0) facing = Math.PI * 0 + (side < 0 ? 0.4 : -0.4) + Math.PI // turn toward the fire
-    // saat phere: circle the fire together at the end
-    const pheras = smooth(p, 0.86, 1)
-    if (pheras > 0) {
-      const a = pheras * Math.PI * 2 + (side < 0 ? Math.PI : 0) + Math.PI / 2
-      const ring = new THREE.Vector3(fire.x + Math.cos(a) * 1.6, seat[who].y, fire.z + Math.sin(a) * 1.6)
-      v.lerp(ring, Math.min(1, pheras * 6))
-      facing = -a
+    const { travel, into, rounds } = live.current
+    const swirl = smooth(p, STORY.swirl[0], STORY.swirl[1])
+    const form = smooth(p, STORY.form[0], STORY.form[1])
+
+    // the light: door → meeting place, then a spiral round each other
+    v.lerpVectors(doors[who], meet[who], travel)
+    if (swirl > 0 && swirl < 1) {
+      const a0 = side < 0 ? Math.PI : 0
+      const a = a0 + swirl * Math.PI * 4 // two turns, ending back where it started
+      const r = 0.9 * (1 - 0.55 * Math.sin(Math.PI * swirl))
+      v.set(mid.x + Math.cos(a) * r, Math.sin(Math.PI * swirl) * 1.1, mid.z + Math.sin(a) * r)
     }
-    const moving = (walk > 0 && walk < 1) || (into > 0 && into < 1) || (pheras > 0 && pheras < 1)
-    g.position.copy(v)
+
+    // the person: from the meeting place into the mandap, then round the fire
+    const body = new THREE.Vector3().copy(meet[who]).lerp(seat[who], into)
+    let facing = side < 0 ? Math.PI / 2 : -Math.PI / 2 // face each other
+    if (into > 0) facing = (side < 0 ? 0.4 : -0.4) + Math.PI // toward the fire
+    const phera = smooth(p, STORY.pheras[0], STORY.pheras[1])
+    if (phera > 0) {
+      const a = rounds * Math.PI * 2 + (side < 0 ? Math.PI : 0) + Math.PI / 2
+      const ring = new THREE.Vector3(fire.x + Math.cos(a) * 1.6, seat[who].y, fire.z + Math.sin(a) * 1.6)
+      // step onto the circle, walk it, step back to the seat at the end
+      const onRing = Math.min(1, phera * 8) * (1 - smooth(phera, 0.94, 1))
+      body.lerp(ring, onRing)
+      if (onRing > 0.5) facing = -a
+    }
+    const moving = (into > 0 && into < 1) || (phera > 0 && phera < 1)
+    g.position.copy(body)
     g.position.y += moving ? Math.abs(Math.sin(t * 6 + side)) * 0.04 : 0
     g.rotation.y = facing
-    // the soul takes form inside its orb of light
-    const form = smooth(p, 0.06, 0.12)
     g.scale.setScalar(Math.max(0.001, form))
     g.visible = form > 0.002
+
+    // once the person has formed, the light stays with them
+    soul.position.copy(v).lerp(body, form)
   }
 
   useFrame(({ clock }) => {
@@ -159,20 +208,25 @@ export function StoryWorld() {
     const p = anim.chapterP
     const L = live.current
     L.p = p
-    // 0 → 0.12: columns of light at the palace doors; an orb rises in each and becomes a figure
-    L.beam = smooth(p, 0.0, 0.05) * (1 - smooth(p, 0.12, 0.22))
-    L.orb = smooth(p, 0.01, 0.06) * (1 - smooth(p, 0.09, 0.14)) + 0.0
-    L.lift = smooth(p, 0.015, 0.075)
-    L.trail = smooth(p, 0.06, 0.11)
-    // 0.11 → 0.48: walk toward each other, lighting the path and the lamps
-    L.walk = smooth(p, 0.11, 0.48)
-    L.into = smooth(p, 0.64, 0.8)
-    L.reveal = (L.walk * L1 + L.into * L2) / (L1 + L2)
-    L.lights = smooth(p, 0.55, 0.68)
-    L.fire = smooth(p, 0.7, 0.8)
+    const [b0, b1, b2, b3] = STORY.beam
+    L.beam = smooth(p, b0, b1) * (1 - smooth(p, b2, b3))
+    const swirlPeak = Math.sin(Math.PI * smooth(p, STORY.swirl[0], STORY.swirl[1]))
+    // orbs: appear, flare as they meet, fade into the people they become
+    L.orb = smooth(p, STORY.orbIn[0], STORY.orbIn[1]) * (1 - smooth(p, STORY.form[0] + 0.01, STORY.form[1])) * (1 + 0.3 * swirlPeak)
+    L.lift = smooth(p, STORY.lift[0], STORY.lift[1])
+    L.trail = smooth(p, STORY.orbIn[0], STORY.orbIn[1] + 0.03)
+    L.travel = smooth(p, STORY.travel[0], STORY.travel[1])
+    L.into = smooth(p, STORY.into[0], STORY.into[1])
+    L.reveal = (L.travel * L1 + L.into * L2) / (L1 + L2)
+    L.ignite = THREE.MathUtils.clamp((p - STORY.ignite[0]) / (STORY.ignite[1] - STORY.ignite[0]), 0, 1)
+    L.fire = L.ignite > 0 ? 1 : 0
+    L.rounds = smooth(p, STORY.pheras[0], STORY.pheras[1]) * ROUNDS
+    // the mandap's lights glow a little when the fire catches, and brighter with every round
+    L.lights = Math.min(1, smooth(L.ignite, 0.45, 0.8) * 0.2 + (L.rounds / ROUNDS) * 0.8)
+    L.wave = (p - STORY.wave[0]) / (STORY.wave[1] - STORY.wave[0])
     const t = clock.elapsedTime
-    place(groom.current, 'groom', p, t)
-    place(bride.current, 'bride', p, t)
+    place(groom.current, soulG.current, 'groom', p, t)
+    place(bride.current, soulB.current, 'bride', p, t)
   })
 
   const paths = useMemo(
@@ -192,20 +246,27 @@ export function StoryWorld() {
       <Paving centre={at(C, 0, 0, 1)} size={[34, 26]} tint="#e9d2a8" />
       <Palace position={at(C, -13, 0, -9)} rotationY={0.62} tint="#c98f62" scale={0.9} />
       <Palace position={at(C, 13, 0, -9)} rotationY={-0.62} tint="#b5674e" scale={0.9} />
-      <Mandap position={C} lights={() => live.current.lights} fire={() => live.current.fire} />
+      <Mandap position={C} lights={() => live.current.lights} fire={() => live.current.fire} ignite={() => live.current.ignite} />
       <GlowFigure kind="groom" groupRef={groom} />
       <GlowFigure kind="bride" groupRef={bride} />
+      <group ref={soulG} />
+      <group ref={soulB} />
 
       {/* the lights of the two souls */}
       <LightBeam chapter="story" position={doors.groom.toArray() as Vec3} color={GOLD} level={() => live.current.beam} />
       <LightBeam chapter="story" position={doors.bride.toArray() as Vec3} color={ROSE} level={() => live.current.beam} />
-      <Orb chapter="story" target={groom} color={GOLD} level={() => live.current.orb} lift={() => live.current.lift} />
-      <Orb chapter="story" target={bride} color={ROSE} level={() => live.current.orb} lift={() => live.current.lift} />
-      <SoulTrail chapter="story" target={groom} color={GOLD} strength={() => live.current.trail} />
-      <SoulTrail chapter="story" target={bride} color={ROSE} strength={() => live.current.trail} />
+      <Orb chapter="story" target={soulG} color={GOLD} level={() => live.current.orb} lift={() => live.current.lift} />
+      <Orb chapter="story" target={soulB} color={ROSE} level={() => live.current.orb} lift={() => live.current.lift} />
+      <SoulTrail chapter="story" target={soulG} color={GOLD} strength={() => live.current.trail} />
+      <SoulTrail chapter="story" target={soulB} color={ROSE} strength={() => live.current.trail} />
       <GlowPath chapter="story" width={1.2} points={paths.groom} color={GOLD} reveal={() => live.current.reveal} />
       <GlowPath chapter="story" width={1.2} points={paths.bride} color={ROSE} reveal={() => live.current.reveal} />
       <DiyaField positions={lanterns} scale={2.2} lit={lanternLit} />
+
+      {/* the fire is lit by the two of them; each round lights a lamp; a wave of light at the end */}
+      <Embers chapter="story" from={[groom, bride]} to={at(C, 0, 0.95, 0)} colors={[GOLD, ROSE]} t={() => live.current.ignite / 0.32} />
+      <DiyaField positions={roundLamps} scale={2.6} lit={roundLit} />
+      <LightWave chapter="story" position={at(C, 0, 0.06, 0)} color="#ffd27a" t={() => live.current.wave} radius={18} />
 
       <StoryFlowers centre={C} doors={doors} meet={meet} />
       <Sparkles count={60} scale={[30, 10, 30]} position={at(C, 0, 5, 0)} size={3} speed={0.3} color="#ffe2a8" />
