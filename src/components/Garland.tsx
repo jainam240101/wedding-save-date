@@ -20,6 +20,8 @@ export function Garland({
   strands = [],
   leaves = [],
   spacing = 0.075,
+  palette = ORANGES,
+  size = 1,
 }: {
   swags: Swag[]
   /** Vertical strands: top point + length. */
@@ -27,6 +29,10 @@ export function Garland({
   /** Mango leaves hanging from these points. */
   leaves?: Vec3[]
   spacing?: number
+  /** flower colours (default: marigold oranges) */
+  palette?: readonly string[]
+  /** flower size multiplier */
+  size?: number
 }) {
   const flowers = useMemo(() => {
     const pts: THREE.Vector3[] = []
@@ -52,9 +58,9 @@ export function Garland({
     const c = new THREE.Color()
     flowers.forEach((p, i) => {
       q.setFromEuler(new THREE.Euler(i * 1.7, i * 2.3, i * 0.9))
-      m.compose(p, q, new THREE.Vector3(1, 1, 1).multiplyScalar(0.9 + ((i * 37) % 10) / 40))
+      m.compose(p, q, new THREE.Vector3(1, 1, 1).multiplyScalar(size * (0.9 + ((i * 37) % 10) / 40)))
       fRef.current!.setMatrixAt(i, m)
-      fRef.current!.setColorAt(i, c.set(ORANGES[i % ORANGES.length]))
+      fRef.current!.setColorAt(i, c.set(palette[i % palette.length]))
     })
     fRef.current!.instanceMatrix.needsUpdate = true
     if (fRef.current!.instanceColor) fRef.current!.instanceColor.needsUpdate = true
@@ -64,7 +70,7 @@ export function Garland({
       lRef.current?.setMatrixAt(i, m)
     })
     if (lRef.current) lRef.current.instanceMatrix.needsUpdate = true
-  }, [flowers, leaves])
+  }, [flowers, leaves, palette, size])
 
   return (
     <group>

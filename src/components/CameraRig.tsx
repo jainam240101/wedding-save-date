@@ -34,6 +34,7 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
   const lastStop = useMemo(() => ({ v: 0 }), [])
 
   useFrame(({ clock }, dt) => {
+    if (import.meta.env.DEV) (window as unknown as { __scene: THREE.Scene }).__scene = scene
     const persp = camera as THREE.PerspectiveCamera
     const aspect = size.width / size.height
     const fov = aspect < 0.8 ? cam.fovPortrait : cam.fovLandscape

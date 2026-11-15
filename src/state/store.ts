@@ -37,3 +37,5 @@ export const useStore = create<State>((set) => ({
 }))
 
 export const inRange = (v: number, [a, b]: readonly [number, number]) => v >= a && v < b
+
+if (import.meta.env.DEV) (window as unknown as { __store: typeof useStore }).__store = useStore

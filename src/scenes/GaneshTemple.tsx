@@ -1,15 +1,15 @@
 import { Sparkles } from '@react-three/drei'
-import { useFrame } from '@react-three/fiber'
 import { useControls } from 'leva'
-import { useMemo, useRef } from 'react'
+import { useMemo } from 'react'
 import * as THREE from 'three'
 import { assets, lights, world, type Vec3 } from '../config/scene'
 import { DiyaField, row } from '../components/Diya'
 import { Garland } from '../components/Garland'
 import { Murti } from '../components/Murti'
+import { Singhasan } from '../components/Singhasan'
 import { Smoke } from '../components/Smoke'
 import { nagaraTower } from '../lib/geometry'
-import { carvedSandstone, radialGlow, stoneTextures } from '../lib/textures'
+import { carvedSandstone, stoneTextures } from '../lib/textures'
 import { useStore } from '../state/store'
 
 const Z = world.ganesh.shrineZ // shrine centre
@@ -26,51 +26,6 @@ function useStoneMat(repeat: [number, number], tone: 'grey' | 'sand' = 'grey') {
     map.needsUpdate = bump.needsUpdate = true
     return new THREE.MeshStandardMaterial({ map, bumpMap: bump, bumpScale: 3, roughness: 0.88 })
   }, [tex, repeat[0], repeat[1]])
-}
-
-function Prabhavali() {
-  const ring = useRef<THREE.Group>(null)
-  const [mx, my, mz] = world.ganesh.murtiPos
-  const c: Vec3 = [mx, my + 0.78, mz - 0.45]
-  const flames = useMemo(
-    () =>
-      Array.from({ length: 19 }, (_, i) => {
-        const a = Math.PI * (-0.1 + (i / 18) * 1.2)
-        return [Math.cos(a) * 0.98, Math.sin(a) * 0.98, 0.02] as Vec3
-      }),
-    [],
-  )
-  const glowMat = useMemo(
-    () =>
-      new THREE.MeshBasicMaterial({
-        map: radialGlow(),
-        color: new THREE.Color('#ff9a3c').multiplyScalar(1.4),
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-        toneMapped: false,
-      }),
-    [],
-  )
-  useFrame(({ clock }) => {
-    if (ring.current) ring.current.rotation.z = Math.sin(clock.elapsedTime * 0.25) * 0.05
-  })
-  return (
-    <group position={c}>
-      <mesh material={glowMat} position={[0, 0, -0.05]}>
-        <planeGeometry args={[3.4, 3.4]} />
-      </mesh>
-      <group ref={ring}>
-        <mesh>
-          <torusGeometry args={[0.98, 0.035, 12, 96, Math.PI * 1.2]} />
-          <meshStandardMaterial color="#d9a444" metalness={1} roughness={0.25} />
-        </mesh>
-        <group rotation-z={-Math.PI * 0.1}>
-          <DiyaField positions={flames} flamesOnly size={0.045} intensity={2.4} />
-        </group>
-      </group>
-    </group>
-  )
 }
 
 /** A carved stone shrine at the end of a diya-lit path, with Ganesha inside. */
@@ -101,7 +56,6 @@ export function GaneshTemple() {
     const inside: Vec3[] = [
       ...row([-1.9, FLOOR + 0.02, IN.front - 0.4], [-1.9, FLOOR + 0.02, IN.back + 0.5], 6),
       ...row([1.9, FLOOR + 0.02, IN.front - 0.4], [1.9, FLOOR + 0.02, IN.back + 0.5], 6),
-      ...row([-0.75, FLOOR + 0.37, world.ganesh.murtiPos[2] + 0.62], [0.75, FLOOR + 0.37, world.ganesh.murtiPos[2] + 0.62], 7),
     ]
     return { path, steps, inside }
   }, [])
@@ -185,10 +139,8 @@ export function GaneshTemple() {
         <boxGeometry args={[6.2, 0.24, 1.0]} />
       </mesh>
 
-      {/* the murti on a lotus pedestal */}
-      <mesh material={wallMat} position={[world.ganesh.murtiPos[0], FLOOR + 0.17, world.ganesh.murtiPos[2]]}>
-        <cylinderGeometry args={[0.62, 0.72, 0.34, 32]} />
-      </mesh>
+      {/* the decorated singhasan: marble altar, lotus seat, gold arch, garlands, diyas, offerings */}
+      <Singhasan floor={FLOOR} murti={world.ganesh.murtiPos as unknown as Vec3} />
       <Murti
         url={assets.models.ganesha}
         height={t.murtiHeight}
@@ -196,7 +148,6 @@ export function GaneshTemple() {
         rotationY={world.ganesh.murtiRotY}
         interactive={arrived && phase !== 'dwarka'}
       />
-      <Prabhavali />
 
       <DiyaField positions={diyas.steps} />
       <DiyaField positions={diyas.inside} />

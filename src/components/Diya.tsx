@@ -39,9 +39,11 @@ const flameFrag = /* glsl */ `
     float flame = smoothstep(r, r * 0.25, abs(p.x)) * step(0.12, p.y) * step(p.y, 0.83);
     float core = smoothstep(r * 0.6, 0.0, abs(p.x)) * smoothstep(0.55, 0.15, y) * step(0.12, p.y);
     float halo = exp(-length(vec2(p.x * 0.9, (p.y - 0.32) * 1.3)) * 3.6) * 0.45;
-    vec3 col = uOuter * flame + uCore * core * 1.5 + uOuter * halo;
-    float a = clamp(flame + halo, 0.0, 1.0);
-    gl_FragColor = vec4(col * uIntensity * vFlick, a);
+    // normal (not additive) blending, so flames stay visible over bright daylight surfaces;
+    // the colour is still > 1 so the bloom pass gives them a glow
+    vec3 col = mix(uOuter, uCore, clamp(core * 1.4, 0.0, 1.0));
+    float a = clamp(flame + core, 0.0, 1.0) + halo * 0.35;
+    gl_FragColor = vec4(col * uIntensity * vFlick, clamp(a, 0.0, 1.0));
   }
 `
 
@@ -60,7 +62,7 @@ export function useFlameMaterial(size = 0.05, intensity = 3) {
         },
         transparent: true,
         depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        blending: THREE.NormalBlending,
         toneMapped: false,
       }),
     [size, intensity],
@@ -93,6 +95,9 @@ export function DiyaField({ positions, flamesOnly, size = 0.05, intensity = 3, b
   const mat = useFlameMaterial(size * scale, intensity)
   const seeds = useMemo(() => new Float32Array(positions.map((_, i) => (i * 0.6180339) % 1)), [positions])
   const m = useMemo(() => new THREE.Matrix4(), [])
+  // one geometry per field, created once: a new geometry in `args` on every render would make
+  // R3F rebuild the mesh and lose all its instance positions
+  const flameGeo = useMemo(() => flameQuad.clone(), [])
 
   const place = (t: number) => {
     positions.forEach(([x, y, z], i) => {
@@ -121,7 +126,7 @@ export function DiyaField({ positions, flamesOnly, size = 0.05, intensity = 3, b
   return (
     <group>
       {!flamesOnly && <instancedMesh ref={bowls} args={[bowlGeo, bowlMat, positions.length]} frustumCulled={false} />}
-      <instancedMesh ref={flames} args={[flameQuad.clone(), mat, positions.length]} frustumCulled={false} renderOrder={10} />
+      <instancedMesh ref={flames} args={[flameGeo, mat, positions.length]} frustumCulled={false} renderOrder={10} />
     </group>
   )
 }

@@ -348,3 +348,92 @@ export const featherTexture = () =>
     x.stroke()
     return toTexture(c, true)
   })
+
+/** Carved gold filigree (scrolls and paisleys) — used as a bump map on gold. */
+export const filigree = () =>
+  cached('filigree', () => {
+    const S = 512
+    const [c, x] = canvas(S, S)
+    x.fillStyle = '#404040'
+    x.fillRect(0, 0, S, S)
+    x.strokeStyle = '#ffffff'
+    x.lineCap = 'round'
+    const cell = 128
+    for (let gy = 0; gy < S / cell; gy++)
+      for (let gx = 0; gx < S / cell; gx++) {
+        const cx = gx * cell + cell / 2
+        const cy = gy * cell + cell / 2
+        // a pair of mirrored scrolls + a paisley drop in each cell
+        for (const dir of [-1, 1]) {
+          x.lineWidth = 7
+          x.beginPath()
+          for (let t = 0; t < 4.6 * Math.PI; t += 0.08) {
+            const r = 44 - t * 2.6
+            const px = cx + dir * (Math.cos(t) * r * 0.8 + 18)
+            const py = cy + Math.sin(t) * r * 0.8
+            t === 0 ? x.moveTo(px, py) : x.lineTo(px, py)
+          }
+          x.stroke()
+        }
+        x.lineWidth = 5
+        x.beginPath()
+        x.ellipse(cx, cy - 46, 10, 16, 0, 0, Math.PI * 2)
+        x.stroke()
+        x.fillStyle = '#ffffff'
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2
+          x.beginPath()
+          x.arc(cx + Math.cos(a) * 58, cy + Math.sin(a) * 58, 4, 0, Math.PI * 2)
+          x.fill()
+        }
+      }
+    return toTexture(c, false)
+  })
+
+/** Deep red silk damask for the backdrop behind the murti. */
+export const damask = () =>
+  cached('damask', () => {
+    const S = 512
+    const [c, x] = canvas(S, S)
+    x.fillStyle = '#6e0b12'
+    x.fillRect(0, 0, S, S)
+    x.fillStyle = 'rgba(255, 120, 90, 0.16)'
+    x.strokeStyle = 'rgba(255, 200, 120, 0.22)'
+    x.lineWidth = 3
+    const cell = 128
+    for (let gy = 0; gy <= S / cell; gy++)
+      for (let gx = 0; gx <= S / cell; gx++) {
+        const cx = gx * cell + (gy % 2 ? cell / 2 : 0)
+        const cy = gy * cell
+        // stylised lotus medallion
+        for (let k = 0; k < 8; k++) {
+          const a = (k / 8) * Math.PI * 2
+          x.beginPath()
+          x.ellipse(cx + Math.cos(a) * 22, cy + Math.sin(a) * 22, 22, 9, a, 0, Math.PI * 2)
+          x.fill()
+          x.stroke()
+        }
+        x.beginPath()
+        x.arc(cx, cy, 9, 0, Math.PI * 2)
+        x.stroke()
+      }
+    return toTexture(c, true)
+  })
+
+/** Polished white marble with faint grey veins. */
+export const marble = () =>
+  cached('marble', () => {
+    const S = 512
+    const n = fbm(S, S, 3, 5, 51)
+    const [c, x] = canvas(S, S)
+    const img = x.createImageData(S, S)
+    for (let y = 0; y < S; y++)
+      for (let xx = 0; xx < S; xx++) {
+        const i = y * S + xx
+        const vein = Math.pow(Math.abs(Math.sin((xx / S) * 9 + n[i] * 14)), 18)
+        const v = 238 - vein * 70 - n[i] * 14
+        img.data.set([v, v - 2, v - 6, 255], i * 4)
+      }
+    x.putImageData(img, 0, 0)
+    return toTexture(c, true)
+  })

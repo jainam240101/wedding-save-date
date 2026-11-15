@@ -143,7 +143,7 @@ export const world = {
   },
   ganesh: {
     shrineZ: -30,
-    murtiPos: [0, 0.95, -31.2] as Vec3,
+    murtiPos: [0, 1.1, -31.2] as Vec3, // on the lotus seat of the singhasan (floor 0.6 + 0.5)
     murtiHeight: 1.35,
     murtiRotY: 0,
   },
@@ -178,11 +178,11 @@ export const camera = {
     { pos: [0.3, 1.9, -10], target: [0, 1.6, -30] },
     { pos: [-0.2, 1.8, -23], target: [0, 1.6, -31] },
     { pos: [0, 1.7, -27.2], target: [0, 1.68, -31.2] },
-    { pos: [0, 1.66, -29.0], target: [0, 1.7, -31.2] },
+    { pos: [0, 1.8, -28.45], target: [0, 1.85, -31.2] },
   ] as CamKey[],
   /** Scene 2: scroll progress 0 → 1 travels along these. */
   scroll: [
-    { pos: [0, 1.66, -29.0], target: [0, 1.7, -31.2] }, //       0.00 sanctum
+    { pos: [0, 1.8, -28.45], target: [0, 1.85, -31.2] }, //     0.00 sanctum
     { pos: [0, 2.0, -23.0], target: [0, 1.8, -30] }, //          0.09 back out
     { pos: [1.5, 2.3, -22.5], target: [20, 2.6, -24] }, //       0.18 turn right
     { pos: [16, 3.2, -24], target: [64, 6, -26] }, //            0.27 toward the sea · Dwarka emerging
