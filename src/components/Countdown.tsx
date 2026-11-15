@@ -25,10 +25,10 @@ function downloadIcs() {
   const ics = [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
-    'PRODID:-//Jainam & Toshita//Save the Date//EN',
+    'PRODID:-//Toshita & Jainam//Save the Date//EN',
     'CALSCALE:GREGORIAN',
     'BEGIN:VEVENT',
-    `UID:jainam-toshita-${calendar.start}@save-the-date`,
+    `UID:toshita-jainam-${calendar.start}@save-the-date`,
     `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${calendar.start}`,
     `DTEND;VALUE=DATE:${calendar.end}`,
@@ -41,7 +41,7 @@ function downloadIcs() {
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = 'jainam-toshita-wedding.ics'
+  a.download = 'toshita-jainam-wedding.ics'
   document.body.appendChild(a)
   a.click()
   a.remove()

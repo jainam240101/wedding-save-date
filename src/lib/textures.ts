@@ -289,7 +289,7 @@ export function medallion(text: string) {
   })
 }
 
-/** Saffron dhwaja with gold "J ✦ T". */
+/** Saffron dhwaja with gold "T ✦ J". */
 export function flagTexture(text: string) {
   return cached('flag-' + text, () => {
     const [c, x] = canvas(512, 320)

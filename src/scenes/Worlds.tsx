@@ -112,6 +112,8 @@ const STORY = {
   wave: [0.77, 0.84], // a ring of light spreads out when the last round ends
 } as const
 const ROUNDS = 3
+/** Which side of the screen the groom's palace is on (−1 left, 1 right); the bride's is the other. */
+const GROOM_SIDE = 1
 const LAMPS = 7 // lamps round the fire, lit one after another through the rounds
 
 export function StoryWorld() {
@@ -123,10 +125,12 @@ export function StoryWorld() {
   const soulB = useRef<THREE.Group>(null)
   const live = useRef({ p: 0, lights: 0, fire: 0, ignite: 0, fireworks: 0, beam: 0, orb: 0, lift: 0, trail: 0, travel: 0, into: 0, reveal: 0, rounds: 0, wave: 0 })
 
-  // path points: from each palace door to the meeting place, then into the mandap
-  const doors = { groom: new THREE.Vector3(...at(C, -9.6, 0, -4.4)), bride: new THREE.Vector3(...at(C, 9.6, 0, -4.4)) }
-  const meet = { groom: new THREE.Vector3(...at(C, -0.9, 0, 6.2)), bride: new THREE.Vector3(...at(C, 0.9, 0, 6.2)) }
-  const seat = { groom: new THREE.Vector3(...at(C, -1.1, 0.42, 1.25)), bride: new THREE.Vector3(...at(C, 1.1, 0.42, 1.25)) }
+  // path points: from each palace door to the meeting place, then into the mandap.
+  // Toshita (bride) comes from the palace on the left, Jainam (groom) from the one on the right.
+  const G = GROOM_SIDE
+  const doors = { groom: new THREE.Vector3(...at(C, G * 9.6, 0, -4.4)), bride: new THREE.Vector3(...at(C, -G * 9.6, 0, -4.4)) }
+  const meet = { groom: new THREE.Vector3(...at(C, G * 0.9, 0, 6.2)), bride: new THREE.Vector3(...at(C, -G * 0.9, 0, 6.2)) }
+  const seat = { groom: new THREE.Vector3(...at(C, G * 1.1, 0.42, 1.25)), bride: new THREE.Vector3(...at(C, -G * 1.1, 0.42, 1.25)) }
   const fire = new THREE.Vector3(...at(C, 0, 0.42, 0))
   const mid = new THREE.Vector3(...at(C, 0, 0, 6.2))
   const L1 = doors.groom.distanceTo(meet.groom)
@@ -169,7 +173,7 @@ export function StoryWorld() {
   const v = useMemo(() => new THREE.Vector3(), [])
   const place = (g: THREE.Group | null, soul: THREE.Group | null, who: 'groom' | 'bride', p: number, t: number) => {
     if (!g || !soul) return
-    const side = who === 'groom' ? -1 : 1
+    const side = who === 'groom' ? GROOM_SIDE : -GROOM_SIDE
     const { travel, into, rounds } = live.current
     const swirl = smooth(p, STORY.swirl[0], STORY.swirl[1])
     const form = smooth(p, STORY.form[0], STORY.form[1])
@@ -300,7 +304,7 @@ function StoryFlowers({ centre: C, doors, meet }: { centre: Vec3; doors: Record<
       const b = meet[who]
       const d = b.clone().sub(a).normalize()
       const perp = new THREE.Vector3(-d.z, 0, d.x) // points away from the centre on one side, toward it on the other
-      const outward = who === 'groom' ? -1 : 1
+      const outward = who === 'groom' ? GROOM_SIDE : -GROOM_SIDE
       const along = (t: number, off: number) => a.clone().lerp(b, t).addScaledVector(perp, off * outward).toArray() as Vec3
       // a border on the far side of the path only, so the glowing path stays in view from the camera
       out.push({ from: along(0.12, -1.3), to: along(0.62, -1.3), palette: who === 'groom' ? [...YELLOWS_F, ...REDS] : [...PINKS, ...REDS], seed: seed++ })

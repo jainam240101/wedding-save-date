@@ -42,7 +42,7 @@ export const saveTheDate = {
 } as const
 
 export const calendar = {
-  title: 'Jainam & Toshita’s Wedding',
+  title: 'Toshita & Jainam’s Wedding',
   details: 'Save the date! Venue and invitation to follow.',
   location: 'Austin, TX',
   /** all-day event on the wedding day (end date is exclusive) */

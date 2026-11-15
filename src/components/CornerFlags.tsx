@@ -1,7 +1,7 @@
 import { copy } from '../config/scene'
 
 /**
- * Two small saffron dhwajas with "J ✦ T", waving in the top corners for the whole
+ * Two small saffron dhwajas with "T ✦ J", waving in the top corners for the whole
  * experience. Pure SVG (cloth shape morphs with SMIL), so it costs nothing on the GPU.
  */
 function Flag({ side }: { side: 'left' | 'right' }) {

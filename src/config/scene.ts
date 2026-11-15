@@ -53,11 +53,11 @@ export const copy = {
       'Devaki-Paramanandam, Krishnam Vande Jagadgurum',
     ],
     blessingEn: 'With the blessings of Shri Krishna',
-    names: 'Jainam & Toshita',
+    names: 'Toshita & Jainam',
     namesSub: 'are getting married',
     date: '18 May 2027',
     place: 'Austin, Texas',
-    flag: 'J ✦ T',
+    flag: 'T ✦ J',
   },
   later: {
     placeholder: 'Venue & RSVP — coming soon',

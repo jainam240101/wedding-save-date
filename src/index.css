@@ -338,7 +338,7 @@ body {
   display: none;
 }
 
-/* waving J ✦ T flags in the top corners */
+/* waving T ✦ J flags in the top corners */
 .corner-flag {
   position: fixed;
   top: calc(6px + var(--safe-top));

@@ -1,4 +1,4 @@
-# Jainam & Toshita — 3D Save-the-Date
+# Toshita & Jainam — 3D Save-the-Date
 
 Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing), GSAP, Framer Motion, Howler.
 
