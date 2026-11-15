@@ -26,8 +26,8 @@ export function diyaBowlGeometry() {
 }
 
 /** Marigold head: a crumpled sphere. */
-export function marigoldGeometry(radius = 0.045) {
-  const g = new THREE.IcosahedronGeometry(radius, 2)
+export function marigoldGeometry(radius = 0.045, detail = 2) {
+  const g = new THREE.IcosahedronGeometry(radius, detail)
   const pos = g.attributes.position
   const v = new THREE.Vector3()
   for (let i = 0; i < pos.count; i++) {

@@ -4,6 +4,7 @@ import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { copy, lights, timings, world, type Vec3 } from '../config/scene'
 import { Garland } from '../components/Garland'
+import { FlowerBed } from './Verandah'
 import { bellGeometry } from '../lib/geometry'
 import { medallion, stoneTextures, woodTextures } from '../lib/textures'
 import { anim } from '../state/anim'
@@ -185,11 +186,92 @@ export function Gate() {
       <Door side={1} />
       <Bell />
       <Garland {...toran} />
+      <WallFlowers />
 
       {/* oil lamps on the jambs light the doors from the front */}
       <pointLight ref={front} position={[0, 2.6, 2.2]} color="#ffb267" intensity={t.frontLamp} distance={9} decay={2} />
       {/* warm light behind the doors, ramped up as they open */}
       <pointLight ref={spill} position={[0, 2.2, -1.6]} color={lights.gateSpill.color} intensity={0} distance={16} decay={2} />
+    </group>
+  )
+}
+
+/** shared empty list (a new [] each render would make the garlands recompute) */
+const NONE: { from: Vec3; to: Vec3; sag: number }[] = []
+const PINK = ['#ff5fa2', '#ff8fc0', '#f472b6', '#ffd1e0']
+const RED = ['#c1121f', '#e01e37', '#b3122a']
+const YELLOW = ['#ffd000', '#ffb000', '#ffe14d', '#ff9500']
+
+/**
+ * The gate walls dressed for a wedding: curtains of flower strings (ladis) in pink,
+ * red and yellow, two rows of scalloped garlands along the top, flower bands across the
+ * lintel, flower borders down the door frame and flowering bushes along the foot of the wall.
+ */
+function WallFlowers() {
+  const deco = useMemo(() => {
+    const z = 0.22 // just in front of the wall face
+    const x0 = DW + 0.75
+    const x1 = wallHalfWidth + 0.4
+    const strands: Record<'pink' | 'red' | 'yellow', { top: Vec3; length: number }[]> = { pink: [], red: [], yellow: [] }
+    const order = ['pink', 'red', 'yellow'] as const
+    let k = 0
+    for (const s of [-1, 1]) {
+      for (let x = x0 + 0.12; x < x1 - 0.15; x += 0.26) {
+        // a gentle wave in the curtain's hem
+        const len = 2.4 + 0.55 * Math.sin(x * 0.9) + 0.25 * Math.sin(x * 2.3)
+        strands[order[k++ % 3]].push({ top: [s * x, 3.75, z], length: len })
+      }
+    }
+    const swagRow = (y: number, sag: number, n: number) =>
+      [-1, 1].flatMap((s) =>
+        Array.from({ length: n }, (_, i) => {
+          const a = x0 + ((x1 - x0) * i) / n
+          const b = x0 + ((x1 - x0) * (i + 1)) / n
+          return { from: [s * a, y, z + 0.06] as Vec3, to: [s * b, y, z + 0.06] as Vec3, sag }
+        }),
+      )
+    const lintelZ = 0.42
+    const band = (y: number) => ({ from: [-(DW + 0.85), y, lintelZ] as Vec3, to: [DW + 0.85, y, lintelZ] as Vec3, sag: 0.015 })
+    const jamb = (x: number, dz: number) => ({ top: [x, DH + 0.05, 0.32 + dz] as Vec3, length: DH - 0.2 })
+    return {
+      strands,
+      swagsTop: swagRow(3.9, 0.35, 7),
+      swagsLow: swagRow(3.62, 0.5, 5),
+      swagsMid: swagRow(3.35, 0.6, 4),
+      lintel: { yellow: [band(3.55), band(4.3)], red: [band(3.82)], pink: [band(4.06)] },
+      jambs: {
+        red: [jamb(-(DW + 0.42), 0), jamb(DW + 0.42, 0)],
+        yellow: [jamb(-(DW + 0.18), 0.02), jamb(DW + 0.18, 0.02)],
+      },
+    }
+  }, [])
+  return (
+    <group>
+      {/* curtains of flower strings */}
+      <Garland swags={NONE} strands={deco.strands.pink} palette={PINK} lite spacing={0.085} />
+      <Garland swags={NONE} strands={deco.strands.red} palette={RED} lite spacing={0.085} />
+      <Garland swags={NONE} strands={deco.strands.yellow} palette={YELLOW} lite spacing={0.085} />
+      {/* scalloped garlands along the top of the walls */}
+      <Garland swags={deco.swagsTop} palette={YELLOW} lite size={1.3} />
+      <Garland swags={deco.swagsLow} palette={PINK} lite size={1.2} />
+      <Garland swags={deco.swagsMid} palette={RED} lite size={1.2} />
+      {/* bands across the lintel */}
+      <Garland swags={deco.lintel.yellow} palette={YELLOW} lite size={1.4} spacing={0.07} />
+      <Garland swags={deco.lintel.red} palette={RED} lite size={1.4} spacing={0.07} />
+      <Garland swags={deco.lintel.pink} palette={PINK} lite size={1.4} spacing={0.07} />
+      {/* borders down the door frame */}
+      <Garland swags={NONE} strands={deco.jambs.red} palette={RED} lite size={1.5} spacing={0.07} />
+      <Garland swags={NONE} strands={deco.jambs.yellow} palette={YELLOW} lite size={1.5} spacing={0.07} />
+      {/* flowering bushes along the foot of the walls */}
+      {[-1, 1].map((s) => (
+        <FlowerBed
+          key={s}
+          from={[s * (DW + 1.2), 0, 0.75]}
+          to={[s * (wallHalfWidth + 0.2), 0, 0.75]}
+          palette={[...PINK, ...RED, ...YELLOW]}
+          seed={s > 0 ? 31 : 37}
+        />
+      ))}
     </group>
   )
 }

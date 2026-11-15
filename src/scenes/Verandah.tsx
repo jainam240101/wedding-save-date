@@ -126,7 +126,7 @@ function Lotuses({ centre, size, seed }: { centre: Vec3; size: [number, number];
 }
 
 /** A low bush covered in marigolds (or roses). */
-function FlowerBed({ from, to, palette, seed }: { from: Vec3; to: Vec3; palette: string[]; seed: number }) {
+export function FlowerBed({ from, to, palette, seed }: { from: Vec3; to: Vec3; palette: string[]; seed: number }) {
   const bushes = useRef<THREE.InstancedMesh>(null)
   const blooms = useRef<THREE.InstancedMesh>(null)
   const flowerGeo = useMemo(() => marigoldGeometry(0.06), [])

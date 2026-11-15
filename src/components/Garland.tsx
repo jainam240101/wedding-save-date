@@ -4,6 +4,8 @@ import type { Vec3 } from '../config/scene'
 import { catenary, leafGeometry, marigoldGeometry } from '../lib/geometry'
 
 const flowerGeo = marigoldGeometry()
+/** lighter flower (80 triangles) for big decorations with thousands of blooms */
+const liteGeo = marigoldGeometry(0.045, 1)
 const flowerMat = new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0 })
 const leafGeo = leafGeometry()
 const leafMat = new THREE.MeshStandardMaterial({ color: '#2f6b1f', roughness: 0.55, side: THREE.DoubleSide })
@@ -22,6 +24,7 @@ export function Garland({
   spacing = 0.075,
   palette = ORANGES,
   size = 1,
+  lite = false,
 }: {
   swags: Swag[]
   /** Vertical strands: top point + length. */
@@ -33,6 +36,8 @@ export function Garland({
   palette?: readonly string[]
   /** flower size multiplier */
   size?: number
+  /** use the lighter flower shape (for walls full of flowers) */
+  lite?: boolean
 }) {
   const flowers = useMemo(() => {
     const pts: THREE.Vector3[] = []
@@ -74,7 +79,7 @@ export function Garland({
 
   return (
     <group>
-      <instancedMesh ref={fRef} args={[flowerGeo, flowerMat, flowers.length]} />
+      <instancedMesh ref={fRef} args={[lite ? liteGeo : flowerGeo, flowerMat, flowers.length]} />
       {leaves.length > 0 && <instancedMesh ref={lRef} args={[leafGeo, leafMat, leaves.length]} />}
     </group>
   )
