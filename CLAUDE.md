@@ -41,7 +41,8 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 - Optional models (`peacock.glb`, `peacock-feather.glb`) load only if present (`OptionalModel`)
 
 ## Flow
-Loading → Gate (tap rings the bell) → doors open + flute → glide through the verandah (lotus ponds,
+Loading → Gate (tap rings the bell; a "Go directly to Save the Date" button skips everything up to
+the scratch card: `skipToDate` in `Overlay.tsx`, `jumpTo` in the store) → doors open + flute → glide through the verandah (lotus ponds,
 flower beds, colonnades) into the Ganesh sanctum (singhasan) → shloka → scroll unlocks → Dwarka rises
 from the sea → Radha-Krishna + shloka → up and over into the palace courtyard → **page sections**:
 family cards → Save the Date scratch card; scratching it bursts confetti + petals and opens the same

@@ -31,6 +31,8 @@ export const copy = {
   gate: {
     kicker: '॥ घंटानाद ॥',
     prompt: 'Ring the bell to enter',
+    /** button on the gate screen that skips straight to the Save the Date card */
+    skip: 'Go directly to Save the Date',
     doorLeft: 'शुभ',
     doorRight: 'लाभ',
   },

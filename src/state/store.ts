@@ -22,6 +22,8 @@ type State = {
   fadeKey: number
   /** The Save the Date card has been scratched: the rest of the page (Our Story onward) opens up. */
   dateRevealed: boolean
+  /** Set by the gate's "Go directly to Save the Date": ScrollArea scrolls there once the page is ready. */
+  jumpTo: 'saveDate' | null
   setPhase: (p: Phase) => void
   set: (s: Partial<State>) => void
 }
@@ -35,6 +37,7 @@ export const useStore = create<State>((set) => ({
   lowPower: false,
   fadeKey: 0,
   dateRevealed: false,
+  jumpTo: null,
   setPhase: (phase) => set({ phase }),
   set: (s) => set(s),
 }))

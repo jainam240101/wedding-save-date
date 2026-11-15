@@ -63,6 +63,26 @@ export function ScrollArea() {
     if (!unlocked && ref.current) ref.current.scrollTop = 0
   }, [unlocked])
 
+  // "Go directly to Save the Date" (from the gate): jump straight to that section once it exists
+  const jumpTo = useStore((s) => s.jumpTo)
+  useEffect(() => {
+    if (!unlocked || jumpTo !== 'saveDate') return
+    let tries = 0
+    let id = 0
+    const go = () => {
+      const el = ref.current
+      const sec = el?.querySelector('.scratch-wrap')?.closest('section')
+      if (!el || !sec) {
+        if (tries++ < 60) id = requestAnimationFrame(go)
+        return
+      }
+      el.scrollTop += sec.getBoundingClientRect().top - el.getBoundingClientRect().top
+      useStore.getState().set({ jumpTo: null })
+    }
+    id = requestAnimationFrame(go)
+    return () => cancelAnimationFrame(id)
+  }, [unlocked, jumpTo])
+
   return (
     <div ref={ref} className="scroll-area" style={{ overflowY: unlocked ? 'auto' : 'hidden' }}>
       <div ref={spacer} style={{ height: `${camera.scrollPages * 100}svh` }} />

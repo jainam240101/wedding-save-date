@@ -65,6 +65,14 @@ export function Overlay() {
     set({ phase: 'opening', rungAt: performance.now() })
   }
 
+  /** Skip the gate, the glide and the journey: land on the Save the Date card. */
+  const skipToDate = () => {
+    if (phase !== 'gate') return
+    enter() // bell + flute (inside the tap, for iOS audio)
+    Object.assign(anim, { doors: 1, spill: 1, intro: 1, scroll: 1, scrollTarget: 1 })
+    set({ phase: 'dwarka', arrived: true, jumpTo: 'saveDate', rungAt: performance.now() })
+  }
+
   const showShloka = arrived && (phase === 'ganesh' || (phase === 'dwarka' && top))
   const showCue = phase === 'dwarka' && top
 
@@ -81,6 +89,21 @@ export function Overlay() {
               <span className="cinzel gate-line">{copy.gate.prompt}</span>
               <span className="pulse" />
             </span>
+          </motion.button>
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {phase === 'gate' && (
+          <motion.button
+            key="skip"
+            className="skip-btn"
+            onClick={skipToDate}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 1, delay: 1.2 }}
+          >
+            {copy.gate.skip} <span aria-hidden>→</span>
           </motion.button>
         )}
       </AnimatePresence>
