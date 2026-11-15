@@ -102,7 +102,7 @@ body {
   font-size: clamp(0.85rem, 3.4vw, 1.1rem);
   opacity: 0.8;
   margin: 0;
-  max-width: 34ch;
+  max-width: 46ch;
 }
 .serif-italic {
   font-size: clamp(1.05rem, 4.4vw, 1.5rem);

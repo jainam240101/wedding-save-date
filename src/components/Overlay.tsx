@@ -14,6 +14,9 @@ const fade = {
   transition: { duration: 1.4, ease },
 }
 
+/** Staggered lines delay their entrance, but must leave promptly (no inherited delay). */
+const exitNow = { opacity: 0, y: -10, filter: 'blur(6px)', transition: { duration: 0.6, delay: 0 } }
+
 type Section = 'none' | 'krishna' | 'names' | 'date'
 
 /** Reads the non-reactive scroll value each frame; re-renders only when the section changes. */
@@ -99,6 +102,7 @@ export function Overlay() {
                 className="deva shloka"
                 {...fade}
                 transition={{ ...fade.transition, delay: timings.shlokaStart + i * timings.shlokaLineStagger }}
+                exit={exitNow}
               >
                 {l}
               </motion.p>
@@ -107,6 +111,7 @@ export function Overlay() {
               className="translit"
               {...fade}
               transition={{ ...fade.transition, delay: timings.shlokaStart + 2 * timings.shlokaLineStagger }}
+              exit={exitNow}
             >
               {copy.ganesh.transliteration[0]}
               <br />
@@ -116,6 +121,7 @@ export function Overlay() {
               className="deva salutation"
               {...fade}
               transition={{ ...fade.transition, delay: timings.shlokaStart + 2.6 * timings.shlokaLineStagger }}
+              exit={exitNow}
             >
               {copy.ganesh.salutation}
             </motion.p>
@@ -138,16 +144,16 @@ export function Overlay() {
           <motion.div key="krishna" className="overlay top" {...fade}>
             <div className="scrim" />
             {copy.dwarka.shloka.map((l, i) => (
-              <motion.p key={l} className="deva shloka" {...fade} transition={{ ...fade.transition, delay: 0.2 + i * 0.9 }}>
+              <motion.p key={l} className="deva shloka" {...fade} transition={{ ...fade.transition, delay: 0.2 + i * 0.9 }} exit={exitNow}>
                 {l}
               </motion.p>
             ))}
-            <motion.p className="translit" {...fade} transition={{ ...fade.transition, delay: 1.9 }}>
+            <motion.p className="translit" {...fade} transition={{ ...fade.transition, delay: 1.9 }} exit={exitNow}>
               {copy.dwarka.transliteration[0]}
               <br />
               {copy.dwarka.transliteration[1]}
             </motion.p>
-            <motion.p className="serif-italic" {...fade} transition={{ ...fade.transition, delay: 2.5 }}>
+            <motion.p className="serif-italic" {...fade} transition={{ ...fade.transition, delay: 2.5 }} exit={exitNow}>
               {copy.dwarka.blessingEn}
             </motion.p>
           </motion.div>
