@@ -13,7 +13,7 @@ import { Chapter } from './components/Chapter'
 import { Landscape } from './components/Landscape'
 import { Petals } from './components/Petals'
 import { Sky } from './components/Sky'
-import { assets, camera, colors, render } from './config/scene'
+import { assets, camera, colors, render, SAVE_THE_DATE_ONLY } from './config/scene'
 import { BrassEnvironment } from './dev/MurtiPreview'
 import { hasWebGL, useReducedMotion } from './lib/env'
 import { Dwarka } from './scenes/Dwarka'
@@ -89,8 +89,9 @@ export default function App() {
           </Chapter>
           <Ready />
         </Suspense>
-        {/* chapter worlds behind the page sections; built in the background after the gate */}
-        {phase !== 'loading' && (
+        {/* chapter worlds behind the page sections; built in the background after the gate
+            (not at all while the site is Save the Date only) */}
+        {phase !== 'loading' && !SAVE_THE_DATE_ONLY && (
           <Suspense fallback={null}>
             <Chapter ids={['story']}>
               <StoryWorld />

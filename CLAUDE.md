@@ -41,6 +41,10 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 - Optional models (`peacock.glb`, `peacock-feather.glb`) load only if present (`OptionalModel`)
 
 ## Flow
+**`SAVE_THE_DATE_ONLY` in `scene.ts` (currently `true`)**: the site ends at the Save the Date card
+(+ a short footer with the credits); Our Story and the celebrations stay in the code but are neither
+shown nor loaded. Set it to `false` for the full invitation flow below.
+
 Loading → Gate (tap rings the bell; a "Go directly to Save the Date" button skips everything up to
 the scratch card: `skipToDate` in `Overlay.tsx`, `jumpTo` in the store) → doors open + flute → glide through the verandah (lotus ponds,
 flower beds, colonnades) into the Ganesh sanctum (singhasan) → shloka → scroll unlocks → Dwarka rises

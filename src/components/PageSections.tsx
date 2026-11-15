@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { celebrations, families, footer, functions, story, type FunctionInfo } from '../config/content'
-import { copy } from '../config/scene'
+import { celebrations, families, footer, functions, saveTheDate, story, type FunctionInfo } from '../config/content'
+import { copy, SAVE_THE_DATE_ONLY } from '../config/scene'
 import { anim } from '../state/anim'
 import { useStore } from '../state/store'
 import { ScratchCard } from './ScratchCard'
@@ -146,12 +146,18 @@ export function PageSections() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.6, duration: 0.9 }}
             >
-              Scroll for our story <span aria-hidden>↓</span>
+              {SAVE_THE_DATE_ONLY ? (
+                saveTheDate.next
+              ) : (
+                <>
+                  Scroll for our story <span aria-hidden>↓</span>
+                </>
+              )}
             </motion.p>
           )}
         </AnimatePresence>
       </section>
-      {revealed && <RestOfPage />}
+      {revealed && (SAVE_THE_DATE_ONLY ? <Footer /> : <RestOfPage />)}
     </div>
   )
 }
@@ -172,21 +178,28 @@ function RestOfPage() {
       <Band kicker={functions[2].deva} title={functions[2].name} text={functions[2].tagline} bg="#2a0a12" ink="#ffe9c4" />
       <FunctionWorld f={functions[2]} />
 
-      <footer className="band page-footer">
-        <p className="deva band-kicker">॥ शुभ विवाह ॥</p>
-        <p className="cinzel soon">{footer.soon}</p>
-        <p className="credits">
-          {copy.credits.text} ·{' '}
-          {copy.credits.links.map((l, i) => (
-            <span key={l.href}>
-              {i > 0 && ' · '}
-              <a href={l.href} target="_blank" rel="noreferrer">
-                {l.label}
-              </a>
-            </span>
-          ))}
-        </p>
-      </footer>
+      <Footer />
     </>
+  )
+}
+
+/** Closing band with the blessing, what comes next and the model credits. */
+function Footer() {
+  return (
+    <footer className="band page-footer">
+      <p className="deva band-kicker">॥ शुभ विवाह ॥</p>
+      <p className="cinzel soon">{footer.soon}</p>
+      <p className="credits">
+        {copy.credits.text} ·{' '}
+        {copy.credits.links.map((l, i) => (
+          <span key={l.href}>
+            {i > 0 && ' · '}
+            <a href={l.href} target="_blank" rel="noreferrer">
+              {l.label}
+            </a>
+          </span>
+        ))}
+      </p>
+    </footer>
   )
 }

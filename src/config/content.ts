@@ -39,6 +39,8 @@ export const saveTheDate = {
   heading: 'Save the Date',
   hint: 'Scratch to reveal',
   revealed: 'We can’t wait to celebrate with you',
+  /** under the card once revealed, while the site is Save the Date only */
+  next: 'Formal invitation to follow',
 } as const
 
 export const calendar = {

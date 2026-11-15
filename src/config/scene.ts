@@ -165,6 +165,15 @@ export const world = {
   },
 } as const
 
+// ── What the site shows ──────────────────────────────────────────────────────
+/**
+ * true  → Save the Date only: the site ends at the Save the Date card (with the countdown and
+ *         city), followed by a short footer. Our Story and the celebrations (Haldi, Mehendi,
+ *         Wedding) are kept in the code but not shown or loaded.
+ * false → the full invitation: Our Story and the celebrations follow the Save the Date card.
+ */
+export const SAVE_THE_DATE_ONLY = true
+
 // ── Camera keyframes ─────────────────────────────────────────────────────────
 export type CamKey = { pos: Vec3; target: Vec3 }
 
