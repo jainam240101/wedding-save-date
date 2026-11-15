@@ -108,8 +108,8 @@ const STORY = {
   form: [0.43, 0.5], // the lights become two people
   into: [0.52, 0.62], // walk into the mandap
   ignite: [0.62, 0.71], // embers fly into the kund; the fire catches
-  pheras: [0.73, 0.9], // three rounds round the fire
-  wave: [0.895, 0.95], // a ring of light spreads out when the last round ends
+  pheras: [0.73, 0.775], // three quick rounds round the fire (about one flick of scrolling)
+  wave: [0.77, 0.84], // a ring of light spreads out when the last round ends
 } as const
 const ROUNDS = 3
 const LAMPS = 7 // lamps round the fire, lit one after another through the rounds
