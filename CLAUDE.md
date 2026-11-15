@@ -45,7 +45,8 @@ Loading → Gate (tap rings the bell) → doors open + flute → glide through t
 flower beds, colonnades) into the Ganesh sanctum (singhasan) → shloka → scroll unlocks → Dwarka rises
 from the sea → Radha-Krishna + shloka → up and over into the palace courtyard → **page sections**:
 family cards → Save the Date scratch card; scratching it bursts confetti + petals and opens the same
-card to show the countdown, calendar buttons and location (one screen) →
+card to show the countdown, calendar buttons and location (one screen); the page ends there until
+the card is scratched (`dateRevealed` in the store) →
 Our Story (3D) → Celebrations: Haldi, Mehendi, Wedding (3D) → footer with credits.
 
 - Journey camera stops: `camera.scroll` in `scene.ts`; Krishna text range: `sections`.
@@ -58,6 +59,6 @@ Our Story (3D) → Celebrations: Haldi, Mehendi, Wedding (3D) → footer with cr
 - Shared pieces (palace, chhatri, mandap, sacred fire, fireworks, figures): `src/components/Architecture.tsx`.
 - Murti decorations: Ganesha `src/components/Singhasan.tsx`, Radha-Krishna `src/components/KrishnaShringar.tsx`.
 - Our Story light effects (door light beams, orbs, spark trails, glowing paths): `src/scenes/StoryLights.tsx`;
-  the whole sequence (lights travel → meet → become the couple → mandap → fire → 7 rounds) is the
+  the whole sequence (lights travel → meet → become the couple → mandap → fire + fireworks → 3 rounds) is the
   `STORY` timeline in `Worlds.tsx`, as fractions of the chapter scroll. `SacredFire` takes `ignite` (0…1).
 - In dev, `window.__anim`, `window.__store` and `window.__scene` expose live state for debugging.

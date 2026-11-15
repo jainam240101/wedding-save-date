@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { location, saveTheDate, weddingDate } from '../config/content'
 import { anim } from '../state/anim'
+import { useStore } from '../state/store'
 import { Confetti } from './Confetti'
 import { CountdownBody } from './Countdown'
 
@@ -16,7 +17,8 @@ const REVEAL_AT = 0.5 // fraction scratched before the rest clears itself
  */
 export function ScratchCard() {
   const canvas = useRef<HTMLCanvasElement>(null)
-  const [revealed, setRevealed] = useState(false)
+  const revealed = useStore((st) => st.dateRevealed)
+  const setRevealed = (v: boolean) => useStore.getState().set({ dateRevealed: v })
   const [burst, setBurst] = useState(0)
   const celebrate = () => {
     setRevealed(true)

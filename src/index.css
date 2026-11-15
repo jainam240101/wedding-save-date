@@ -606,6 +606,26 @@ body {
   z-index: 60;
 }
 
+/* after the Save the Date card is revealed */
+.next-cue {
+  font-family: var(--font-caps);
+  font-size: 0.72rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #fff8e6;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+  margin: 0;
+}
+.next-cue span {
+  display: inline-block;
+  animation: cue-bob 1.6s ease-in-out infinite;
+}
+@keyframes cue-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
 /* countdown */
 .countdown {
   display: grid;

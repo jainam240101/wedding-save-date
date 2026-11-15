@@ -1,8 +1,9 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { celebrations, families, footer, functions, story, type FunctionInfo } from '../config/content'
 import { copy } from '../config/scene'
 import { anim } from '../state/anim'
+import { useStore } from '../state/store'
 import { ScratchCard } from './ScratchCard'
 
 /**
@@ -129,13 +130,35 @@ function FunctionWorld({ f }: { f: FunctionInfo }) {
 }
 
 export function PageSections() {
+  // the page ends at the Save the Date card until it has been scratched
+  const revealed = useStore((st) => st.dateRevealed)
   return (
     <div className="page">
       <Families />
       {/* save the date → (scratch) → countdown, calendar and location, all on one screen */}
       <section className="page-sec">
         <ScratchCard />
+        <AnimatePresence>
+          {revealed && (
+            <motion.p
+              className="next-cue"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 1.6, duration: 0.9 }}
+            >
+              Scroll for our story <span aria-hidden>↓</span>
+            </motion.p>
+          )}
+        </AnimatePresence>
       </section>
+      {revealed && <RestOfPage />}
+    </div>
+  )
+}
+
+function RestOfPage() {
+  return (
+    <>
 
       <Band kicker={story.kicker} title={story.title} text="Scroll to see how two paths became one." />
       <section className="chapter-sec" data-chapter="story" style={{ height: '520svh' }}>
@@ -164,6 +187,6 @@ export function PageSections() {
           ))}
         </p>
       </footer>
-    </div>
+    </>
   )
 }

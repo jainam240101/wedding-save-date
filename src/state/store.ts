@@ -20,6 +20,8 @@ type State = {
   lowPower: boolean
   /** Bumped to trigger a black cross-fade (reduced-motion transitions). */
   fadeKey: number
+  /** The Save the Date card has been scratched: the rest of the page (Our Story onward) opens up. */
+  dateRevealed: boolean
   setPhase: (p: Phase) => void
   set: (s: Partial<State>) => void
 }
@@ -32,6 +34,7 @@ export const useStore = create<State>((set) => ({
   rungAt: 0,
   lowPower: false,
   fadeKey: 0,
+  dateRevealed: false,
   setPhase: (phase) => set({ phase }),
   set: (s) => set(s),
 }))

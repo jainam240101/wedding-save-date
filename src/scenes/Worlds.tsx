@@ -96,8 +96,8 @@ const at = (c: Vec3, x: number, y: number, z: number): Vec3 => [c[0] + x, c[1] +
 /**
  * Timeline of the Our Story chapter, as fractions of its scroll (0…1).
  * Two lights leave the palaces, cross the garden and meet; they swirl round each other and
- * become the couple, who walk into the mandap, light the sacred fire together and walk the
- * seven rounds round it; each round lights a lamp, and the mandap glows brighter.
+ * become the couple, who walk into the mandap and light the sacred fire together (fireworks go
+ * up), then walk three rounds round it, lighting the lamps round the fire as they go.
  */
 const STORY = {
   beam: [0.0, 0.05, 0.12, 0.2], // columns of light at the doors: in, in, out, out
@@ -108,10 +108,11 @@ const STORY = {
   form: [0.43, 0.5], // the lights become two people
   into: [0.52, 0.62], // walk into the mandap
   ignite: [0.62, 0.71], // embers fly into the kund; the fire catches
-  pheras: [0.72, 0.97], // seven rounds
-  wave: [0.965, 1.0], // a ring of light spreads out when the seventh round ends
+  pheras: [0.73, 0.9], // three rounds round the fire
+  wave: [0.895, 0.95], // a ring of light spreads out when the last round ends
 } as const
-const ROUNDS = 7
+const ROUNDS = 3
+const LAMPS = 7 // lamps round the fire, lit one after another through the rounds
 
 export function StoryWorld() {
   const C = worlds.story
@@ -120,7 +121,7 @@ export function StoryWorld() {
   // the lights (souls): they travel alone, then stay with the figures
   const soulG = useRef<THREE.Group>(null)
   const soulB = useRef<THREE.Group>(null)
-  const live = useRef({ p: 0, lights: 0, fire: 0, ignite: 0, beam: 0, orb: 0, lift: 0, trail: 0, travel: 0, into: 0, reveal: 0, rounds: 0, wave: 0 })
+  const live = useRef({ p: 0, lights: 0, fire: 0, ignite: 0, fireworks: 0, beam: 0, orb: 0, lift: 0, trail: 0, travel: 0, into: 0, reveal: 0, rounds: 0, wave: 0 })
 
   // path points: from each palace door to the meeting place, then into the mandap
   const doors = { groom: new THREE.Vector3(...at(C, -9.6, 0, -4.4)), bride: new THREE.Vector3(...at(C, 9.6, 0, -4.4)) }
@@ -150,17 +151,20 @@ export function StoryWorld() {
     const j = Math.abs(i - 20)
     return smooth(p, STORY.swirl[0] + 0.02 + j * 0.015, STORY.swirl[0] + 0.05 + j * 0.015)
   }
-  // seven lamps round the fire, one lit by each round
+  // lamps round the fire, lit one after another as the couple walk the rounds
   const roundLamps = useMemo(
     () =>
-      Array.from({ length: ROUNDS }, (_, i) => {
-        const a = Math.PI / 2 + (i / ROUNDS) * Math.PI * 2
+      Array.from({ length: LAMPS }, (_, i) => {
+        const a = Math.PI / 2 + (i / LAMPS) * Math.PI * 2
         return at(C, Math.cos(a) * 2.45, 0.44, Math.sin(a) * 2.45)
       }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
-  const roundLit = (i: number) => smooth(live.current.rounds, i + 0.75, i + 1)
+  const roundLit = (i: number) => {
+    const k = (live.current.rounds / ROUNDS) * LAMPS
+    return smooth(k, i + 0.6, i + 1)
+  }
 
   const v = useMemo(() => new THREE.Vector3(), [])
   const place = (g: THREE.Group | null, soul: THREE.Group | null, who: 'groom' | 'bride', p: number, t: number) => {
@@ -220,6 +224,8 @@ export function StoryWorld() {
     L.reveal = (L.travel * L1 + L.into * L2) / (L1 + L2)
     L.ignite = THREE.MathUtils.clamp((p - STORY.ignite[0]) / (STORY.ignite[1] - STORY.ignite[0]), 0, 1)
     L.fire = L.ignite > 0 ? 1 : 0
+    // fireworks go up as the flames leap, and keep going to the end of the chapter
+    L.fireworks = smooth(L.ignite, 0.45, 0.75)
     L.rounds = smooth(p, STORY.pheras[0], STORY.pheras[1]) * ROUNDS
     // the mandap's lights glow a little when the fire catches, and brighter with every round
     L.lights = Math.min(1, smooth(L.ignite, 0.45, 0.8) * 0.2 + (L.rounds / ROUNDS) * 0.8)
@@ -263,9 +269,10 @@ export function StoryWorld() {
       <GlowPath chapter="story" width={1.2} points={paths.bride} color={ROSE} reveal={() => live.current.reveal} />
       <DiyaField positions={lanterns} scale={2.2} lit={lanternLit} />
 
-      {/* the fire is lit by the two of them; each round lights a lamp; a wave of light at the end */}
+      {/* the fire is lit by the two of them, fireworks go up; the rounds light the lamps; a wave of light at the end */}
       <Embers chapter="story" from={[groom, bride]} to={at(C, 0, 0.95, 0)} colors={[GOLD, ROSE]} t={() => live.current.ignite / 0.32} />
       <DiyaField positions={roundLamps} scale={2.6} lit={roundLit} />
+      <Fireworks centre={at(C, 0, 0, -26)} area={[34, 10]} height={[8, 15]} on={() => live.current.fireworks} />
       <LightWave chapter="story" position={at(C, 0, 0.06, 0)} color="#ffd27a" t={() => live.current.wave} radius={18} />
 
       <StoryFlowers centre={C} doors={doors} meet={meet} />
