@@ -40,11 +40,11 @@ function Families() {
         {families.kicker}
       </motion.p>
       <div className="families-row">
-        <PersonCard p={families.groom} delay={0.1} />
+        <PersonCard p={families.bride} delay={0.1} />
         <motion.div className="families-amp" {...rise} transition={{ ...rise.transition, delay: 0.35 }}>
           <span>&amp;</span>
         </motion.div>
-        <PersonCard p={families.bride} delay={0.2} />
+        <PersonCard p={families.groom} delay={0.2} />
       </div>
       <motion.p className="families-together" {...rise} transition={{ ...rise.transition, delay: 0.5 }}>
         {families.together}
