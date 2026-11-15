@@ -125,7 +125,7 @@ export const timings = {
   fluteFadeIn: 3,
   fluteVolume: 0.55,
   bellVolume: 0.9,
-  ganeshGlide: 7.5,
+  ganeshGlide: 8,
   shlokaStart: 0.4, // after the glide ends
   shlokaLineStagger: 1.6,
   scrollCueDelay: 4.2, // after the glide ends
@@ -175,9 +175,8 @@ export const camera = {
   intro: [
     { pos: [0, 1.85, 6], target: [0, 2.05, 0] },
     { pos: [0, 1.8, 1.2], target: [0, 1.7, -10] },
-    { pos: [0.2, 2.0, -6], target: [-5.5, 0.4, -12] }, // look left across the lotus pond
-    { pos: [-0.2, 2.0, -13], target: [5.5, 0.4, -18] }, // …then right across the other
-    { pos: [-0.2, 1.8, -21], target: [0, 1.6, -31] },
+    { pos: [0, 2.0, -8], target: [0, 1.5, -30] }, // straight down the path, through the verandah
+    { pos: [0, 1.85, -19], target: [0, 1.6, -31] },
     { pos: [0, 1.7, -27.2], target: [0, 1.68, -31.2] },
     { pos: [0, 1.8, -28.45], target: [0, 1.85, -31.2] },
   ] as CamKey[],
