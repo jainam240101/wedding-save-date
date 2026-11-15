@@ -114,9 +114,8 @@ function MainShrine() {
   const stone = useSandstone(0.22)
   const glow = useGlowWallMat()
   const tower = useMemo(() => nagaraTower(SHIKHARA.h, SHIKHARA.half, 1), [])
-  const kalash = useMemo(() => kalashGeometry(2.2), [])
   const baseY = TOP + SANCTUM.h
-  const kalashY = baseY + tower.top
+  const topY = baseY + tower.top
   return (
     <group position={[SANCTUM.x, 0, CZ]}>
       <mesh material={glow} position={[0, TOP + SANCTUM.h / 2, 0]}>
@@ -126,8 +125,8 @@ function MainShrine() {
         <boxGeometry args={[SANCTUM.half * 2 + 1, 0.4, SANCTUM.half * 2 + 1]} />
       </mesh>
       <mesh geometry={tower.geometry} material={stone} position={[0, baseY, 0]} />
-      <mesh geometry={kalash} material={gold} position={[0, kalashY, 0]} />
-      <Flag position={[0.12, kalashY + 2.2 + 2.8, 0]} />
+      {/* the flagpole rises straight from the top of the shikhara (pole is 5.6 m, centred) */}
+      <Flag position={[0, topY + 2.8, 0]} />
     </group>
   )
 }

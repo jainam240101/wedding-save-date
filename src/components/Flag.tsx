@@ -1,16 +1,15 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { copy, sections } from '../config/scene'
+import { copy } from '../config/scene'
 import { flagTexture } from '../lib/textures'
-import { anim } from '../state/anim'
 
 const W = 3.4
 const H = 2.0
 
 /**
  * The dhwaja: a vertex-animated cloth pinned to the pole on its left edge.
- * Unfurls (scales out from the pole) as the camera climbs to it.
+ * Always fully open.
  */
 export function Flag({ position }: { position: [number, number, number] }) {
   const mesh = useRef<THREE.Mesh>(null)
@@ -53,10 +52,6 @@ export function Flag({ position }: { position: [number, number, number] }) {
     }
     pos.needsUpdate = true
     geo.computeVertexNormals()
-
-    const [a, b] = sections.flagUnfurl
-    const k = THREE.MathUtils.smoothstep(anim.scroll, a, b)
-    if (mesh.current) mesh.current.scale.set(0.12 + 0.88 * k, 0.35 + 0.65 * k, 1)
   })
 
   return (

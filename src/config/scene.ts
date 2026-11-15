@@ -189,7 +189,7 @@ export const camera = {
     { pos: [45.4, 3.5, -25.0], target: [51.8, 3.6, -26] }, //  0.55 Krishna · shloka
     { pos: [45.7, 3.55, -27.4], target: [51.8, 3.6, -26] }, //   0.64 slow arc around them
     { pos: [49, 17, -18], target: [68, 30, -26] }, //            0.73 climbing
-    { pos: [61, 37.5, -17], target: [70.5, 39.6, -26] }, //      0.82 the flag · names
+    { pos: [61, 35.3, -17], target: [70.5, 37.4, -26] }, //      0.82 the flag · names
     { pos: [35, 5, -31], target: [64, 15, -26] }, //             0.91 save the date
     { pos: [27, 6, -33], target: [64, 17, -26] }, //             1.00 end
   ] as CamKey[],
@@ -203,7 +203,6 @@ export const sections = {
   krishna: [0.5, 0.68],
   names: [0.77, 0.87],
   date: [0.89, 1.01],
-  flagUnfurl: [0.7, 0.8],
   /** leaves start drifting down around Radha-Krishna here */
   leaves: [0.44, 0.6],
   end: [0.97, 1.01],
