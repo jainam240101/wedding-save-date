@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { dawn, landscape } from '../config/scene'
+import { assets, dawn, landscape } from '../config/scene'
+import { OptionalModel, useNormalizedModel } from './Model'
 
 // Seeded RNG so the landscape is the same on every visit.
 function rng(seed: number) {
@@ -259,13 +260,50 @@ export function Landscape() {
 
   return (
     <group>
-      {ridges.map((g, i) => (
-        <mesh key={i} geometry={g} material={mountainMat} />
-      ))}
+      {/* a real mountain-range model if you've added one, otherwise the generated ridges */}
+      <OptionalModel
+        url={assets.models.mountains}
+        fallback={ridges.map((g, i) => (
+          <mesh key={i} geometry={g} material={mountainMat} />
+        ))}
+      >
+        <MountainRanges />
+      </OptionalModel>
       <Instanced geometry={geo.trunk} material={mats.bark} spots={trees} />
       <Instanced geometry={geo.canopy} material={mats.canopy} spots={trees} colors={GREENS} />
       <Instanced geometry={geo.palmTrunk} material={mats.palmBark} spots={palms} lean />
       <Instanced geometry={geo.fronds} material={mats.frond} spots={palms} lean />
+    </group>
+  )
+}
+
+/**
+ * Copies of the mountain-range model placed on circles around the bay and inland,
+ * each turned so its long side faces the middle of the scene. Distance fog gives the
+ * far ones a natural hazy, bluish fade.
+ */
+function MountainRanges() {
+  const base = useNormalizedModel(assets.models.mountains, 1, { by: 'longest', envMapIntensity: 0.4 })
+  const copies = useMemo(
+    () =>
+      landscape.mountainModels.map((m) => {
+        // wrap the clone: `base` already carries the normalising scale (longest side = 1 m)
+        const o = new THREE.Group()
+        o.add(base.clone(true))
+        const a = THREE.MathUtils.degToRad(m.angle)
+        o.position.set(m.around[0] + Math.cos(a) * m.radius, -m.sink, m.around[2] + Math.sin(a) * m.radius)
+        // long axis (x) tangent to the circle, so the range faces the centre
+        o.rotation.y = -a - Math.PI / 2
+        o.scale.set(m.flip ? -m.width : m.width, m.width, m.width)
+        return o
+      }),
+    [base],
+  )
+  return (
+    <group>
+      {copies.map((o, i) => (
+        <primitive key={i} object={o} />
+      ))}
     </group>
   )
 }

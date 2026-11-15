@@ -84,6 +84,8 @@ export const assets = {
     /** Optional: if these files are missing the scene falls back gracefully. */
     peacock: asset('models/peacock.glb'),
     peacockFeather: asset('models/peacock-feather.glb'),
+    /** Optional: a mountain-range model placed around the horizon (replaces the generated hills). */
+    mountains: asset('models/mountain-range.glb'),
   },
   audio: {
     bell: asset('audio/bell.mp3'),
@@ -306,6 +308,23 @@ export const landscape = {
   centre: [10, 0, -26] as Vec3,
   trees: 220,
   palms: 46,
+  /**
+   * Where copies of mountain-range.glb go. Each sits on a circle around `around`:
+   * `angle` in degrees (0 = +x, the open sea / sunrise), `radius` and `width` in metres,
+   * `flip` mirrors it so neighbouring copies don't look identical, `sink` hides the base.
+   */
+  mountainModels: [
+    // headlands either side of the bay, framing Dwarka (the gap at ~0–30° is left open for the sun)
+    { around: [64, 0, -26] as Vec3, angle: 52, radius: 240, width: 300, flip: false, sink: 4 },
+    { around: [64, 0, -26] as Vec3, angle: 88, radius: 260, width: 320, flip: true, sink: 4 },
+    { around: [64, 0, -26] as Vec3, angle: -38, radius: 250, width: 300, flip: true, sink: 4 },
+    { around: [64, 0, -26] as Vec3, angle: -78, radius: 270, width: 340, flip: false, sink: 4 },
+    // inland ranges behind the gate and the Ganesh shrine
+    { around: [10, 0, -26] as Vec3, angle: 135, radius: 330, width: 380, flip: false, sink: 6 },
+    { around: [10, 0, -26] as Vec3, angle: 180, radius: 340, width: 400, flip: true, sink: 6 },
+    { around: [10, 0, -26] as Vec3, angle: 225, radius: 330, width: 380, flip: false, sink: 6 },
+    { around: [10, 0, -26] as Vec3, angle: 270, radius: 320, width: 360, flip: true, sink: 6 },
+  ],
 } as const
 
 // ── Feature flags for later parts (venue / RSVP / personalised links) ────────
