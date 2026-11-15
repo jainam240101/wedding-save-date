@@ -13,7 +13,7 @@ const tmp = new THREE.Color()
 /** Current sun direction (unit vector) for a dawn value 0–1. */
 export function sunDirection(k: number, out = new THREE.Vector3()) {
   const [x, , z] = dawn.sun.dir
-  const elev = THREE.MathUtils.lerp(dawn.sun.elevStart, dawn.sun.elevEnd, k)
+  const elev = dawn.mode === 'morning' ? D.sunElev : THREE.MathUtils.lerp(dawn.sun.elevStart, D.sunElev, k)
   return out.set(x, elev, z).normalize()
 }
 
@@ -72,7 +72,8 @@ export function Sky() {
           uTop: { value: c(N.skyTop) },
           uHorizon: { value: c(N.horizon) },
           uSunDir: { value: new THREE.Vector3(1, 0, 0) },
-          uSunCol: { value: c('#ffd59a') },
+          uSunCol: { value: c(D.sunGlow) },
+          uWarm: { value: D.horizonWarmth },
           uDawn: { value: 0 },
         },
         vertexShader: /* glsl */ `
@@ -82,7 +83,7 @@ export function Sky() {
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
           }`,
         fragmentShader: /* glsl */ `
-          uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uDawn;
+          uniform vec3 uTop; uniform vec3 uHorizon; uniform vec3 uSunDir; uniform vec3 uSunCol; uniform float uDawn; uniform float uWarm;
           varying vec3 vDir;
           void main() {
             vec3 d = normalize(vDir);
@@ -92,7 +93,7 @@ export function Sky() {
             // warm glow spreading along the horizon around the sun
             float band = pow(1.0 - h, 5.0);
             col += uSunCol * (pow(s, 6.0) * 0.55 + pow(s, 48.0) * 0.8) * uDawn;
-            col += vec3(1.0, 0.55, 0.35) * band * pow(s, 2.0) * 0.45 * uDawn;
+            col += vec3(1.0, 0.55, 0.35) * band * pow(s, 2.0) * 0.45 * uDawn * uWarm;
             // sun disc (HDR so bloom catches it)
             col += vec3(1.0, 0.9, 0.7) * smoothstep(0.9994, 0.9997, s) * 6.0 * uDawn;
             gl_FragColor = vec4(col, 1.0);
@@ -144,7 +145,7 @@ export function Sky() {
     }
     if (moon.current) moon.current.intensity = lights.moon.intensity * (1 - k * 0.8)
     if (sun.current) {
-      sun.current.intensity = dawn.sun.intensity * THREE.MathUtils.smoothstep(k, 0.15, 0.7)
+      sun.current.intensity = D.sunIntensity * THREE.MathUtils.smoothstep(k, 0.15, 0.7)
       sun.current.position.copy(camera.position).addScaledVector(sunDir, 120)
       sun.current.target.position.copy(camera.position)
       sun.current.target.updateMatrixWorld()

@@ -62,7 +62,7 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
       anim.scroll = s
       const r = THREE.MathUtils.smoothstep(s, rise.range[0], rise.range[1])
       anim.rise = 1 - Math.pow(1 - r, 3) // ease out: surges up, settles gently
-      anim.dawn = THREE.MathUtils.smoothstep(s, dawn.range[0], dawn.range[1])
+      if (dawn.mode !== 'morning') anim.dawn = THREE.MathUtils.smoothstep(s, dawn.range[0], dawn.range[1])
       journey.pos.getPoint(s, p)
       journey.target.getPoint(s, t)
     } else {
@@ -88,16 +88,19 @@ export function CameraRig({ reduced }: { reduced: boolean }) {
     }
     camera.lookAt(look)
 
+    if (dawn.mode === 'morning') anim.dawn = 1
+
     // fog follows the journey: tight around the shrine, open over the sea
     const fog = scene.fog as THREE.Fog | null
+    const fogs = dawn.mode === 'morning' ? render.fogMorning : render.fog
     if (fog) {
       const k =
         phase === 'dwarka'
           ? THREE.MathUtils.smoothstep(anim.scroll, 0.12, 0.36)
           : 0
-      const g = phase === 'gate' || phase === 'loading' ? render.fog.gate : render.fog.ganesh
-      fog.near = THREE.MathUtils.lerp(g.near, render.fog.dwarka.near, k)
-      fog.far = THREE.MathUtils.lerp(g.far, render.fog.dwarka.far, k)
+      const g = phase === 'gate' || phase === 'loading' ? fogs.gate : fogs.ganesh
+      fog.near = THREE.MathUtils.lerp(g.near, fogs.dwarka.near, k)
+      fog.far = THREE.MathUtils.lerp(g.far, fogs.dwarka.far, k)
     }
   })
   return null

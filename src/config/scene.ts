@@ -101,10 +101,16 @@ export const render = {
   bloom: { intensity: 0.9, threshold: 0.82, smoothing: 0.25 },
   vignette: 0.55,
   /** Fog per phase: near/far lerp as the camera moves between scenes. */
+  /** Fog per phase. Night needs it close and dark; a sunny morning only a soft distant haze. */
   fog: {
     gate: { near: 10, far: 55 },
     ganesh: { near: 6, far: 45 },
     dwarka: { near: 45, far: 320 },
+  },
+  fogMorning: {
+    gate: { near: 60, far: 380 },
+    ganesh: { near: 60, far: 380 },
+    dwarka: { near: 80, far: 520 },
   },
 } as const
 
@@ -145,8 +151,13 @@ export const world = {
     rkPos: [51.8, 2.5, -26] as Vec3,
     rkHeight: 1.7,
     rkRotY: -Math.PI / 2, // face −x, toward the arriving camera
-    /** Peacocks standing beside Radha-Krishna (optional model). */
-    peacocks: [{ pos: [51.4, 2.0, -28.6] as Vec3, height: 1.25, rotY: -Math.PI / 2 - 0.5 }],
+    /** Peacocks standing either side of Radha-Krishna, angled toward the camera (model faces +z). */
+    peacocks: [
+      { pos: [51.85, 2.0, -27.45] as Vec3, height: 1.0, rotY: -1.25 },
+      { pos: [51.85, 2.0, -24.55] as Vec3, height: 0.95, rotY: -1.9 },
+      { pos: [50.1, 1.0, -28.6] as Vec3, height: 0.9, rotY: -0.95 },
+      { pos: [50.2, 1.0, -23.2] as Vec3, height: 0.85, rotY: -2.3 },
+    ],
   },
 } as const
 
@@ -175,8 +186,8 @@ export const camera = {
     { pos: [16, 3.2, -24], target: [64, 6, -26] }, //            0.27 toward the sea · Dwarka emerging
     { pos: [31, 3.2, -25.5], target: [66, 16, -26] }, //         0.36 Dwarka risen
     { pos: [41, 3.4, -24.8], target: [51.8, 3.3, -26] }, //      0.45 approach Radha-Krishna
-    { pos: [46.9, 3.45, -24.9], target: [51.8, 3.75, -26] }, //  0.55 Krishna · shloka
-    { pos: [47.1, 3.5, -27.2], target: [51.8, 3.75, -26] }, //   0.64 slow arc around them
+    { pos: [45.4, 3.5, -25.0], target: [51.8, 3.6, -26] }, //  0.55 Krishna · shloka
+    { pos: [45.7, 3.55, -27.4], target: [51.8, 3.6, -26] }, //   0.64 slow arc around them
     { pos: [49, 17, -18], target: [68, 30, -26] }, //            0.73 climbing
     { pos: [61, 37.5, -17], target: [70.5, 39.6, -26] }, //      0.82 the flag · names
     { pos: [35, 5, -31], target: [64, 15, -26] }, //             0.91 save the date
@@ -193,8 +204,8 @@ export const sections = {
   names: [0.77, 0.87],
   date: [0.89, 1.01],
   flagUnfurl: [0.7, 0.8],
-  /** Krishna's feathers start drifting down here */
-  feathers: [0.44, 0.6],
+  /** leaves start drifting down around Radha-Krishna here */
+  leaves: [0.44, 0.6],
   end: [0.97, 1.01],
 } as const
 
@@ -224,9 +235,53 @@ export const rise = {
   depth: 44,
 } as const
 
-// ── Night → dawn as you travel to Dwarka ─────────────────────────────────────
+// ── Sky / time of day ────────────────────────────────────────────────────────
+/**
+ * 'morning'     → bright, sunny morning for the whole journey (default)
+ * 'nightToDawn' → night at the gate and with Ganesha, turning to sunrise over Dwarka
+ */
+export const SKY_MODE: 'morning' | 'nightToDawn' = 'morning'
+
+const palettes = {
+  /** warm sunrise at the end of the nightToDawn journey */
+  sunrise: {
+    skyTop: '#3b4f96',
+    horizon: '#ffb07a',
+    fog: '#9c7183',
+    hemiSky: '#ffd9b8',
+    hemiGround: '#4a3324',
+    hemi: 0.95,
+    water: '#1c2a4a',
+    sunGlow: '#ffd59a',
+    horizonWarmth: 1,
+    sunIntensity: 2.4,
+    sunElev: 0.13,
+    bloomThreshold: 0.82,
+    ground: '#6b6158',
+    mountains: { far: ['#20253a', '#4b5675'], mid: ['#151f1c', '#2f4235'], near: ['#121a14', '#263a28'], headland: ['#18241f', '#3d5547'] },
+  },
+  /** clear, bright morning */
+  morning: {
+    skyTop: '#3a7fd0',
+    horizon: '#d4e6f3',
+    fog: '#cddbe6',
+    hemiSky: '#dcecff',
+    hemiGround: '#8d7350',
+    hemi: 1.15,
+    water: '#1a5a78',
+    sunGlow: '#fff3d6',
+    horizonWarmth: 0.25,
+    sunIntensity: 3.4,
+    sunElev: 0.42,
+    bloomThreshold: 1.15,
+    ground: '#7f8a5c',
+    mountains: { far: ['#7f93ae', '#aebdd0'], mid: ['#4f6e4a', '#86a175'], near: ['#3f5e37', '#6f9255'], headland: ['#4a6b44', '#8aa67a'] },
+  },
+} as const
+
 export const dawn = {
-  /** scroll range (0–1) over which the sky turns from night to sunrise */
+  mode: SKY_MODE,
+  /** nightToDawn only: scroll range (0–1) over which night turns to sunrise */
   range: [0.3, 0.92] as [number, number],
   night: {
     skyTop: '#0a0920',
@@ -236,21 +291,13 @@ export const dawn = {
     hemiGround: '#1a0f08',
     hemi: 0.35,
   },
-  day: {
-    skyTop: '#3b4f96',
-    horizon: '#ffb07a',
-    fog: '#9c7183',
-    hemiSky: '#ffd9b8',
-    hemiGround: '#4a3324',
-    hemi: 0.95,
-  },
+  /** the palette the sky ends on (the whole journey in 'morning' mode) */
+  day: SKY_MODE === 'morning' ? palettes.morning : palettes.sunrise,
   sun: {
-    color: '#ffc27e',
-    intensity: 2.4,
-    /** sun direction (east = +x, over the sea); y is elevation, animated from start → end */
+    color: SKY_MODE === 'morning' ? '#fff0d8' : '#ffc27e',
+    /** sun direction (east = +x, over the sea); y is set from the palette's elevation */
     dir: [1, 0, 0.42] as Vec3,
     elevStart: -0.04,
-    elevEnd: 0.13,
   },
 } as const
 

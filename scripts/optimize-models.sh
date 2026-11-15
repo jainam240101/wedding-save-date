@@ -49,7 +49,12 @@ for in in "${files[@]}"; do
   ratio=$(node -e "console.log(Math.min(1, $TARGET_TRIS / Math.max(1, $tris)).toFixed(4))")
   echo "    → simplify ratio $ratio (target ${TARGET_TRIS} tris)"
 
-  npx --no-install gltf-transform optimize "$in" "$out" \
+  # Older Sketchfab exports use the spec-gloss material extension, which three.js ignores
+  # (textures go missing). Convert to standard metal-rough first; a no-op for other models.
+  tmp="$(mktemp -t mr-XXXXXX).glb"
+  npx --no-install gltf-transform metalrough "$in" "$tmp" >/dev/null 2>&1 || cp "$in" "$tmp"
+
+  npx --no-install gltf-transform optimize "$tmp" "$out" \
     --compress meshopt \
     --simplify-ratio "$ratio" \
     --simplify-error "$SIMPLIFY_ERROR" \
@@ -58,6 +63,7 @@ for in in "${files[@]}"; do
     --palette false \
     --instance false
 
+  rm -f "$tmp"
   echo "  result:"
   node scripts/model-stats.mjs "$out"
   size=$(stat -c%s "$out" 2>/dev/null || stat -f%z "$out")

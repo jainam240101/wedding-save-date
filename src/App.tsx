@@ -66,6 +66,7 @@ export default function App() {
         />
         <color attach="background" args={[colors.midnight]} />
         <fog attach="fog" args={[colors.midnight, render.fog.gate.near, render.fog.gate.far]} />
+        {/* fog colour/distances and the sky are driven per frame by Sky + CameraRig (see SKY_MODE) */}
 
         <CameraRig reduced={reduced} />
         <Director reduced={reduced} />

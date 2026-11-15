@@ -36,7 +36,9 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 - `src/components/CameraRig.tsx` — camera for every phase + `Director` (GSAP: bell → doors → glide)
 - `src/components/ScrollArea.tsx` — native scroll layer; scroll drives the camera (locked until the intro ends)
 - `src/state/store.ts` (zustand: phase loading→gate→opening→ganesh→dwarka) · `src/state/anim.ts` (per-frame values)
-- Dev-only routes use the hash: `#/murti` shows both murtis with the brass sliders
+- Dev-only routes use the hash: `#/murti` shows the murtis + peacock models with the brass sliders
+- Time of day: `SKY_MODE` in `scene.ts` — `'morning'` (bright, default) or `'nightToDawn'`
+- Optional models (`peacock.glb`, `peacock-feather.glb`) load only if present (`OptionalModel`)
 
 ## Flow
 Loading (real progress) → Gate (tap anywhere rings the bell) → doors open + flute → automatic glide into the

@@ -3,11 +3,12 @@ import { Canvas } from '@react-three/fiber'
 import { Suspense } from 'react'
 import { assets } from '../config/scene'
 import { Murti } from '../components/Murti'
+import { Prop } from '../components/Model'
 
 /** Dev route #/murti — both optimised murtis under neutral + warm light. */
 export default function MurtiPreview() {
   return (
-    <Canvas className="stage" camera={{ position: [0, 1, 3.2], fov: 40 }} dpr={[1, 1.5]}>
+    <Canvas className="stage" camera={{ position: [0, 1.3, 4.4], fov: 40 }} dpr={[1, 1.5]}>
       <color attach="background" args={['#14122a']} />
       <BrassEnvironment />
       <pointLight position={[1.2, 1.4, 1.5]} color="#ffb060" intensity={6} />
@@ -15,6 +16,8 @@ export default function MurtiPreview() {
       <Suspense fallback={null}>
         <Murti url={assets.models.ganesha} height={1.3} position={[-0.75, 0, 0]} interactive />
         <Murti url={assets.models.radhaKrishna} height={1.3} position={[0.75, 0, 0]} />
+        <Prop url={assets.models.peacock} height={0.9} position={[-0.75, 0, 1.2]} />
+        <Prop url={assets.models.peacockFeather} height={0.9} position={[0.75, 0, 1.2]} />
       </Suspense>
       <OrbitControls target={[0, 0.65, 0]} />
     </Canvas>

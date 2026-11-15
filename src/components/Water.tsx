@@ -96,6 +96,8 @@ const frag = /* glsl */ `
 `
 
 /** `rises`: this light belongs to the temple, so its reflection appears only as the temple surfaces. */
+const tmpDeep = new THREE.Color()
+
 export function Water({ lights, moonDir }: { lights: { pos: Vec3; color: string; rises?: boolean }[]; moonDir: Vec3 }) {
   const mat = useMemo(
     () =>
@@ -132,7 +134,7 @@ export function Water({ lights, moonDir }: { lights: { pos: Vec3; color: string;
     sunDirection(anim.dawn, u.uSunDir.value)
     u.uSkyLow.value.copy(night.low).lerp(day.low, anim.dawn)
     u.uSkyHigh.value.copy(night.high).lerp(day.high, anim.dawn)
-    u.uDeep.value.set('#03041a').lerp(new THREE.Color('#1c2a4a'), anim.dawn)
+    u.uDeep.value.set('#03041a').lerp(tmpDeep.set(dawn.day.water), anim.dawn)
     // surge peaks mid-rise and calms as the temple settles
     u.uSurge.value = Math.sin(Math.PI * anim.rise) ** 1.5 * (anim.rise < 1 ? 1 : 0)
     lights.forEach((l, i) => u.uLightCol.value[i].set(l.color).multiplyScalar(l.rises ? anim.rise : 1))

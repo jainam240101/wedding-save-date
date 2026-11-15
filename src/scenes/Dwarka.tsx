@@ -3,11 +3,11 @@ import { useFrame } from '@react-three/fiber'
 import { useControls } from 'leva'
 import { Suspense, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { assets, lights, rise, world, type Vec3 } from '../config/scene'
+import { assets, dawn, lights, rise, world, type Vec3 } from '../config/scene'
 import { anim } from '../state/anim'
 import { DiyaField, row } from '../components/Diya'
-import { Feathers } from '../components/Feathers'
-import { OptionalModel, Prop } from '../components/Model'
+import { Leaves, LyingFeathers } from '../components/Leaves'
+import { LivelyProp, OptionalModel } from '../components/Model'
 import { Flag } from '../components/Flag'
 import { Murti } from '../components/Murti'
 import { Petals } from '../components/Petals'
@@ -195,7 +195,7 @@ export function Dwarka() {
     const map = tex.map.clone()
     map.repeat.set(110, 220)
     map.needsUpdate = true
-    return new THREE.MeshStandardMaterial({ map, roughness: 0.95, color: '#6b6158' })
+    return new THREE.MeshStandardMaterial({ map, roughness: 0.95, color: dawn.day.ground })
   }, [])
   const t = useControls('Dwarka lights', {
     uplight: { value: lights.templeUplight.intensity, min: 0, max: 5000 },
@@ -216,7 +216,7 @@ export function Dwarka() {
   const ghatDiyas = useMemo(
     () => [
       ...row([CX - 15 + 0.4, 1.02, CZ - 10], [CX - 15 + 0.4, 1.02, CZ + 10], 22),
-      ...row([CX - 13 + 0.4, 2.02, CZ - 8], [CX - 13 + 0.4, 2.02, CZ + 8], 16).filter(([, , z]) => Math.abs(z - rz) > 1.3),
+      ...row([CX - 13 + 0.4, 2.02, CZ - 8], [CX - 13 + 0.4, 2.02, CZ + 8], 16).filter(([, , z]) => Math.abs(z - rz) > 3.2),
       ...row([rx + 0.75, ry + 0.02, rz - 0.9], [rx + 0.75, ry + 0.02, rz + 0.9], 5),
     ],
     [rx, ry, rz],
@@ -276,11 +276,12 @@ export function Dwarka() {
           <Murti url={assets.models.radhaKrishna} height={world.dwarka.rkHeight} position={[rx, ry, rz]} rotationY={world.dwarka.rkRotY} paint />
         </Suspense>
       )}
-      <Feathers />
+      <Leaves />
+      <LyingFeathers />
       {arrived &&
         world.dwarka.peacocks.map((pk, i) => (
           <OptionalModel key={i} url={assets.models.peacock}>
-            <Prop url={assets.models.peacock} height={pk.height} position={pk.pos} rotationY={pk.rotY} />
+            <LivelyProp url={assets.models.peacock} height={pk.height} position={pk.pos} rotationY={pk.rotY} seed={i} />
           </OptionalModel>
         ))}
       <Sparkles count={50} scale={[6, 4, 6]} position={[rx, ry + 2, rz]} size={2.5} speed={0.2} color="#ffc36b" />

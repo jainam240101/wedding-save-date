@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { landscape } from '../config/scene'
+import { dawn, landscape } from '../config/scene'
 
 // Seeded RNG so the landscape is the same on every visit.
 function rng(seed: number) {
@@ -205,19 +205,21 @@ function Instanced({
   return <instancedMesh ref={ref} args={[geometry, material, spots.length]} />
 }
 
+const M = dawn.day.mountains
+
 const GREENS = ['#1e3a1d', '#284a23', '#33582b', '#1a3119', '#2d4f1f', '#3b5e2a']
 
 /** Mountains on the land side, trees inland, coconut palms along the shore. */
 export function Landscape() {
   const ridges = useMemo(
     () => [
-      ridgeGeometry({ radius: 330, from: 62, to: 298, peak: 85, seed: 5, low: '#20253a', high: '#4b5675' }),
-      ridgeGeometry({ radius: 230, from: 70, to: 290, peak: 42, seed: 9, low: '#151f1c', high: '#2f4235' }),
-      ridgeGeometry({ radius: 160, from: 95, to: 265, peak: 20, seed: 17, low: '#121a14', high: '#263a28' }),
+      ridgeGeometry({ radius: 330, from: 62, to: 298, peak: 85, seed: 5, low: M.far[0], high: M.far[1] }),
+      ridgeGeometry({ radius: 230, from: 70, to: 290, peak: 42, seed: 9, low: M.mid[0], high: M.mid[1] }),
+      ridgeGeometry({ radius: 160, from: 95, to: 265, peak: 20, seed: 17, low: M.near[0], high: M.near[1] }),
       // headlands either side of the bay, framing Dwarka (the gap between them is where the sun rises)
-      ridgeGeometry({ radius: 210, from: 38, to: 84, peak: 46, seed: 23, low: '#18241f', high: '#3d5547', centre: [64, 0, -26] }),
-      ridgeGeometry({ radius: 230, from: -88, to: -16, peak: 55, seed: 29, low: '#18241f', high: '#46546a', centre: [64, 0, -26] }),
-      ridgeGeometry({ radius: 330, from: -60, to: 70, peak: 30, seed: 37, low: '#2a2f45', high: '#56607e', centre: [64, 0, -26] }),
+      ridgeGeometry({ radius: 210, from: 38, to: 84, peak: 46, seed: 23, low: M.headland[0], high: M.headland[1], centre: [64, 0, -26] }),
+      ridgeGeometry({ radius: 230, from: -88, to: -16, peak: 55, seed: 29, low: M.headland[0], high: M.far[1], centre: [64, 0, -26] }),
+      ridgeGeometry({ radius: 330, from: -60, to: 70, peak: 30, seed: 37, low: M.far[0], high: M.far[1], centre: [64, 0, -26] }),
     ],
     [],
   )

@@ -1,5 +1,6 @@
 import { useGLTF } from '@react-three/drei'
-import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useFrame } from '@react-three/fiber'
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import * as THREE from 'three'
 import type { Vec3 } from '../config/scene'
 
@@ -94,4 +95,29 @@ export function useNormalizedModel(url: string, size: number, opts: { by?: 'heig
 export function Prop({ url, height, position, rotationY = 0 }: { url: string; height: number; position: Vec3; rotationY?: number }) {
   const object = useNormalizedModel(url, height, { envMapIntensity: 1.2 })
   return <primitive object={object} position={position} rotation-y={rotationY} />
+}
+
+/**
+ * A prop with a gentle idle: a slow look-around turn and a soft bob, each on its own
+ * rhythm (seeded), so a group of birds never moves in sync.
+ */
+export function LivelyProp({ url, height, position, rotationY = 0, seed = 0 }: { url: string; height: number; position: Vec3; rotationY?: number; seed?: number }) {
+  const object = useNormalizedModel(url, height, { envMapIntensity: 1.2 })
+  const ref = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    const g = ref.current
+    if (!g) return
+    const t = clock.elapsedTime + seed * 7.3
+    // look-around: mostly still, occasionally turning a little one way then back
+    const look = Math.sin(t * 0.35) * 0.18 + Math.sin(t * 0.13 + seed) * 0.12
+    g.rotation.order = 'YXZ' // pitch about the bird's own axis, whichever way it faces
+    g.rotation.y = rotationY + look
+    g.position.y = position[1] + Math.max(0, Math.sin(t * 1.1 + seed)) * 0.012
+    g.rotation.x = Math.max(0, Math.sin(t * 0.5 + seed * 2)) ** 6 * 0.1 // the odd dip forward
+  })
+  return (
+    <group ref={ref} position={position} rotation-y={rotationY}>
+      <primitive object={object} />
+    </group>
+  )
 }
