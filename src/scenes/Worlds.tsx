@@ -8,6 +8,8 @@ import { DiyaField, row } from '../components/Diya'
 import { Garland } from '../components/Garland'
 import { canopyGeometry, GREENS, Instanced, ridgeGeometry, trunkGeometry, type Spot } from '../components/Landscape'
 import { leafGeometry, marigoldGeometry } from '../lib/geometry'
+import { FlowerBed } from './Verandah'
+import { GlowPath, LightBeam, Orb, SoulTrail } from './StoryLights'
 import { grass, stoneTextures } from '../lib/textures'
 import { anim } from '../state/anim'
 
@@ -95,13 +97,15 @@ export function StoryWorld() {
   const C = worlds.story
   const groom = useRef<THREE.Group>(null)
   const bride = useRef<THREE.Group>(null)
-  const live = useRef({ lights: 0, fire: 0 })
+  const live = useRef({ p: 0, lights: 0, fire: 0, beam: 0, orb: 0, lift: 0, trail: 0, walk: 0, into: 0, reveal: 0 })
 
   // path points: from each palace door to the meeting place, then into the mandap
   const doors = { groom: new THREE.Vector3(...at(C, -9.6, 0, -4.4)), bride: new THREE.Vector3(...at(C, 9.6, 0, -4.4)) }
   const meet = { groom: new THREE.Vector3(...at(C, -0.9, 0, 6.2)), bride: new THREE.Vector3(...at(C, 0.9, 0, 6.2)) }
   const seat = { groom: new THREE.Vector3(...at(C, -1.1, 0.42, 1.25)), bride: new THREE.Vector3(...at(C, 1.1, 0.42, 1.25)) }
   const fire = new THREE.Vector3(...at(C, 0, 0.42, 0))
+  const L1 = doors.groom.distanceTo(meet.groom)
+  const L2 = meet.groom.distanceTo(seat.groom)
 
   const lanterns = useMemo(
     () => [
@@ -112,12 +116,21 @@ export function StoryWorld() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   )
+  /** each path lamp catches fire as a soul walks past it; the front row lights from the centre out once they meet */
+  const lanternLit = (i: number) => {
+    const { walk, p } = live.current
+    if (i < 18) {
+      const k = (i % 9) / 9
+      return smooth(walk, k, k + 0.07)
+    }
+    const j = Math.abs(i - 20)
+    return smooth(p, 0.47 + j * 0.02, 0.5 + j * 0.02)
+  }
 
   const place = (g: THREE.Group | null, who: 'groom' | 'bride', p: number, t: number) => {
     if (!g) return
     const side = who === 'groom' ? -1 : 1
-    const walk = smooth(p, 0.06, 0.48)
-    const into = smooth(p, 0.64, 0.8)
+    const { walk, into } = live.current
     const v = new THREE.Vector3().lerpVectors(doors[who], meet[who], walk)
     v.lerp(seat[who], into)
     let facing = Math.atan2(meet[who].x - doors[who].x, meet[who].z - doors[who].z)
@@ -135,17 +148,43 @@ export function StoryWorld() {
     g.position.copy(v)
     g.position.y += moving ? Math.abs(Math.sin(t * 6 + side)) * 0.04 : 0
     g.rotation.y = facing
+    // the soul takes form inside its orb of light
+    const form = smooth(p, 0.06, 0.12)
+    g.scale.setScalar(Math.max(0.001, form))
+    g.visible = form > 0.002
   }
 
   useFrame(({ clock }) => {
     if (anim.chapter !== 'story') return
     const p = anim.chapterP
+    const L = live.current
+    L.p = p
+    // 0 → 0.12: columns of light at the palace doors; an orb rises in each and becomes a figure
+    L.beam = smooth(p, 0.0, 0.05) * (1 - smooth(p, 0.12, 0.22))
+    L.orb = smooth(p, 0.01, 0.06) * (1 - smooth(p, 0.09, 0.14)) + 0.0
+    L.lift = smooth(p, 0.015, 0.075)
+    L.trail = smooth(p, 0.06, 0.11)
+    // 0.11 → 0.48: walk toward each other, lighting the path and the lamps
+    L.walk = smooth(p, 0.11, 0.48)
+    L.into = smooth(p, 0.64, 0.8)
+    L.reveal = (L.walk * L1 + L.into * L2) / (L1 + L2)
+    L.lights = smooth(p, 0.55, 0.68)
+    L.fire = smooth(p, 0.7, 0.8)
     const t = clock.elapsedTime
     place(groom.current, 'groom', p, t)
     place(bride.current, 'bride', p, t)
-    live.current.lights = smooth(p, 0.55, 0.68)
-    live.current.fire = smooth(p, 0.7, 0.8)
   })
+
+  const paths = useMemo(
+    () => ({
+      groom: [doors.groom, meet.groom, seat.groom].map((v) => v.toArray() as Vec3),
+      bride: [doors.bride, meet.bride, seat.bride].map((v) => v.toArray() as Vec3),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  )
+  const GOLD = '#ffc76b'
+  const ROSE = '#ff8fa8'
 
   return (
     <group>
@@ -156,21 +195,115 @@ export function StoryWorld() {
       <Mandap position={C} lights={() => live.current.lights} fire={() => live.current.fire} />
       <GlowFigure kind="groom" groupRef={groom} />
       <GlowFigure kind="bride" groupRef={bride} />
-      <NightLanterns positions={lanterns} lit={() => live.current.lights} />
+
+      {/* the lights of the two souls */}
+      <LightBeam chapter="story" position={doors.groom.toArray() as Vec3} color={GOLD} level={() => live.current.beam} />
+      <LightBeam chapter="story" position={doors.bride.toArray() as Vec3} color={ROSE} level={() => live.current.beam} />
+      <Orb chapter="story" target={groom} color={GOLD} level={() => live.current.orb} lift={() => live.current.lift} />
+      <Orb chapter="story" target={bride} color={ROSE} level={() => live.current.orb} lift={() => live.current.lift} />
+      <SoulTrail chapter="story" target={groom} color={GOLD} strength={() => live.current.trail} />
+      <SoulTrail chapter="story" target={bride} color={ROSE} strength={() => live.current.trail} />
+      <GlowPath chapter="story" width={1.2} points={paths.groom} color={GOLD} reveal={() => live.current.reveal} />
+      <GlowPath chapter="story" width={1.2} points={paths.bride} color={ROSE} reveal={() => live.current.reveal} />
+      <DiyaField positions={lanterns} scale={2.2} lit={lanternLit} />
+
+      <StoryFlowers centre={C} doors={doors} meet={meet} />
       <Sparkles count={60} scale={[30, 10, 30]} position={at(C, 0, 5, 0)} size={3} speed={0.3} color="#ffe2a8" />
     </group>
   )
 }
 
-/** Lanterns along the paths, lit as evening falls. */
-function NightLanterns({ positions, lit }: { positions: Vec3[]; lit: () => number }) {
-  const ref = useRef<THREE.Group>(null)
-  useFrame(() => {
-    if (ref.current) ref.current.visible = lit() > 0.05
-  })
+const PINKS = ['#ff5fa2', '#ff86bd', '#f9a8d4', '#ec4899', '#ffc2dc']
+const REDS = ['#d7142b', '#e11d48', '#b0102a', '#f43f5e']
+const YELLOWS_F = ['#ffd000', '#ffb000', '#ff9500', '#ffe14d']
+const MIXED = [...PINKS, ...REDS, ...YELLOWS_F]
+const BLOSSOM = ['#f9a8d4', '#f472b6', '#fbcfe8', '#fda4af', '#ffd1e3', '#fb7185']
+
+/**
+ * Flowers all over the story world: beds lining both paths, a flower arch where the two
+ * meet, a ring of flowers round the mandap, flowering trees behind it, and clumps on the lawn.
+ */
+function StoryFlowers({ centre: C, doors, meet }: { centre: Vec3; doors: Record<'groom' | 'bride', THREE.Vector3>; meet: Record<'groom' | 'bride', THREE.Vector3> }) {
+  const beds = useMemo(() => {
+    const out: { from: Vec3; to: Vec3; palette: string[]; seed: number }[] = []
+    let seed = 11
+    for (const who of ['groom', 'bride'] as const) {
+      const a = doors[who]
+      const b = meet[who]
+      const d = b.clone().sub(a).normalize()
+      const perp = new THREE.Vector3(-d.z, 0, d.x) // points away from the centre on one side, toward it on the other
+      const outward = who === 'groom' ? -1 : 1
+      const along = (t: number, off: number) => a.clone().lerp(b, t).addScaledVector(perp, off * outward).toArray() as Vec3
+      // a border on the far side of the path only, so the glowing path stays in view from the camera
+      out.push({ from: along(0.12, -1.3), to: along(0.62, -1.3), palette: who === 'groom' ? [...YELLOWS_F, ...REDS] : [...PINKS, ...REDS], seed: seed++ })
+    }
+    // round the mandap platform (sides and back, the front stays open)
+    const R = 4.3
+    out.push({ from: at(C, -R, 0, -R), to: at(C, R, 0, -R), palette: MIXED, seed: seed++ })
+    out.push({ from: at(C, -R, 0, -R + 0.9), to: at(C, -R, 0, 2.2), palette: PINKS, seed: seed++ })
+    out.push({ from: at(C, R, 0, -R + 0.9), to: at(C, R, 0, 2.2), palette: PINKS, seed: seed++ })
+    // foreground clumps on the lawn, toward the camera
+    const clumps: [number, number, number, number][] = [
+      [-6.5, 10.5, -3.8, 12.5], [3.8, 12.5, 6.5, 10.5], [-11, 8, -8.5, 10.5], [8.5, 10.5, 11, 8],
+      [-14.5, 3, -13, 6.5], [13, 6.5, 14.5, 3], [-4.5, 15.5, -1.8, 16.5], [1.8, 16.5, 4.5, 15.5],
+    ]
+    clumps.forEach(([x0, z0, x1, z1], i) => out.push({ from: at(C, x0, 0, z0), to: at(C, x1, 0, z1), palette: [PINKS, REDS, YELLOWS_F, MIXED][i % 4], seed: seed++ }))
+    return out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // flower arch framing the meeting place
+  const arch = useMemo(() => {
+    const X = 2.4
+    const Z = 7.3
+    const strands: { top: Vec3; length: number }[] = []
+    for (const sx of [-X, X])
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2
+        strands.push({ top: at(C, sx + Math.cos(a) * 0.16, 3.5, Z + Math.sin(a) * 0.16), length: 3.45 })
+      }
+    const swags: { from: Vec3; to: Vec3; sag: number }[] = []
+    for (let r = 0; r < 4; r++) {
+      const dz = (r - 1.5) * 0.09
+      swags.push({ from: at(C, -X, 3.45 + (r % 2) * 0.08, Z + dz), to: at(C, X, 3.45 + (r % 2) * 0.08, Z + dz), sag: -0.75 })
+    }
+    // hanging tassels under the arch
+    const hang: { top: Vec3; length: number }[] = []
+    for (let i = 1; i < 10; i++) {
+      const t = i / 10
+      const x = -X + 2 * X * t
+      const y = 3.45 + 0.75 * 4 * t * (1 - t)
+      hang.push({ top: at(C, x, y - 0.05, Z), length: 0.35 + 0.25 * Math.sin(t * Math.PI) })
+    }
+    return { strands, swags, hang }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  const trees = useMemo(() => {
+    const spots: Spot[] = []
+    const pts: [number, number, number][] = [
+      [-7, -8, 1.25], [-3.5, -10.5, 1.4], [0, -9, 1.5], [3.5, -10.5, 1.4], [7, -8, 1.25],
+      [-19, -3, 1.4], [-21, 3, 1.3], [-18.5, 9, 1.2], [19, -3, 1.4], [21, 3, 1.3], [18.5, 9, 1.2],
+      [-16, -14, 1.5], [16, -14, 1.5], [-9, -15, 1.3], [9, -15, 1.3],
+    ]
+    pts.forEach(([x, z, s], i) => spots.push({ x: C[0] + x, z: C[2] + z, s, rot: i * 1.3 }))
+    return spots
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  const geo = useMemo(() => ({ canopy: canopyGeometry(), trunk: trunkGeometry() }), [])
+  const mats = useMemo(
+    () => ({ canopy: new THREE.MeshStandardMaterial({ roughness: 0.85 }), bark: new THREE.MeshStandardMaterial({ color: '#5a3b2a', roughness: 1 }) }),
+    [],
+  )
+
   return (
-    <group ref={ref}>
-      <DiyaField positions={positions} scale={2.2} />
+    <group>
+      {beds.map((b, i) => (
+        <FlowerBed key={i} {...b} blooms={26} bloomSize={0.085} gap={0.6} />
+      ))}
+      <Garland swags={arch.swags} strands={[...arch.strands, ...arch.hang]} palette={MIXED} spacing={0.07} lite size={1.3} />
+      <Instanced geometry={geo.trunk} material={mats.bark} spots={trees} />
+      <Instanced geometry={geo.canopy} material={mats.canopy} spots={trees} colors={BLOSSOM} />
     </group>
   )
 }

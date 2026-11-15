@@ -126,20 +126,38 @@ function Lotuses({ centre, size, seed }: { centre: Vec3; size: [number, number];
 }
 
 /** A low bush covered in marigolds (or roses). */
-export function FlowerBed({ from, to, palette, seed }: { from: Vec3; to: Vec3; palette: string[]; seed: number }) {
+export function FlowerBed({
+  from,
+  to,
+  palette,
+  seed,
+  blooms: perBush = 9,
+  bloomSize = 0.06,
+  gap = 0.9,
+}: {
+  from: Vec3
+  to: Vec3
+  palette: string[]
+  seed: number
+  /** flowers per bush */
+  blooms?: number
+  bloomSize?: number
+  /** metres between bushes */
+  gap?: number
+}) {
   const bushes = useRef<THREE.InstancedMesh>(null)
   const blooms = useRef<THREE.InstancedMesh>(null)
-  const flowerGeo = useMemo(() => marigoldGeometry(0.06), [])
+  const flowerGeo = useMemo(() => marigoldGeometry(bloomSize, perBush > 12 ? 1 : 2), [bloomSize, perBush])
   const data = useMemo(() => {
     let s = seed
     const r = () => ((s = (s * 16807) % 2147483647) / 2147483647)
     const a = new THREE.Vector3(...from)
     const b = new THREE.Vector3(...to)
-    const n = Math.max(2, Math.round(a.distanceTo(b) / 0.9))
+    const n = Math.max(2, Math.round(a.distanceTo(b) / gap))
     const bushPts = Array.from({ length: n }, (_, i) => a.clone().lerp(b, i / (n - 1)).add(new THREE.Vector3((r() - 0.5) * 0.3, 0, (r() - 0.5) * 0.3)))
     const bloomPts: { p: THREE.Vector3; c: string }[] = []
     bushPts.forEach((p) => {
-      for (let k = 0; k < 9; k++) {
+      for (let k = 0; k < perBush; k++) {
         const th = r() * Math.PI * 2
         const ph = r() * 1.2
         bloomPts.push({
@@ -149,7 +167,7 @@ export function FlowerBed({ from, to, palette, seed }: { from: Vec3; to: Vec3; p
       }
     })
     return { bushPts, bloomPts }
-  }, [from, to, palette, seed])
+  }, [from, to, palette, seed, perBush, gap])
   useLayoutEffect(() => {
     const m = new THREE.Matrix4()
     const c = new THREE.Color()

@@ -226,7 +226,7 @@ export const chapters: Record<Exclude<ChapterId, 'journey'>, { cam: CamKey[]; da
       { pos: [5, 3.8, 15], target: [0, 2.4, 0] },
       { pos: [0, 3.2, 11], target: [0, 2.6, 0] },
     ],
-    daylight: [[0, 1], [0.3, 0.85], [0.48, 0.42], [0.62, 0.08], [1, 0]],
+    daylight: [[0, 0.95], [0.2, 0.62], [0.42, 0.28], [0.6, 0.07], [1, 0]],
   },
   haldi: {
     cam: [

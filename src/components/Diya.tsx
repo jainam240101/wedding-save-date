@@ -19,7 +19,8 @@ const flameVert = /* glsl */ `
     vec4 c = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
     float f = 0.82 + 0.1 * sin(uTime * 9.0 + aSeed * 20.0) + 0.08 * sin(uTime * 15.3 + aSeed * 7.0);
     vFlick = f;
-    vec2 off = position.xy * vec2(uSize * 1.4, uSize * 2.2 * f);
+    float s = length(instanceMatrix[0].xyz); // 1 normally; < 1 while a lamp is catching fire
+    vec2 off = position.xy * vec2(uSize * 1.4, uSize * 2.2 * f) * s;
     off.x += sin(uTime * 4.0 + aSeed * 11.0) * 0.12 * uSize * uv.y;
     c.xy += off;
     gl_Position = projectionMatrix * c;
@@ -86,10 +87,12 @@ type Props = {
   /** Bob gently, for diyas floating on water. */
   bob?: boolean
   scale?: number
+  /** per-diya flame 0…1 (read every frame): lets lamps light up one by one */
+  lit?: (i: number) => number
 }
 
 /** Many diyas in two draw calls. */
-export function DiyaField({ positions, flamesOnly, size = 0.05, intensity = 3, bob, scale = 1 }: Props) {
+export function DiyaField({ positions, flamesOnly, size = 0.05, intensity = 3, bob, scale = 1, lit }: Props) {
   const bowls = useRef<THREE.InstancedMesh>(null)
   const flames = useRef<THREE.InstancedMesh>(null)
   const mat = useFlameMaterial(size * scale, intensity)
@@ -106,6 +109,12 @@ export function DiyaField({ positions, flamesOnly, size = 0.05, intensity = 3, b
       m.makeRotationZ(tilt).scale(new THREE.Vector3(scale, scale, scale)).setPosition(x, y + dy, z)
       bowls.current?.setMatrixAt(i, m)
       m.makeTranslation(x, y + dy + 0.03 * scale, z)
+      if (lit) {
+        // a lamp catching fire: grows with a little overshoot
+        const k = Math.max(0, Math.min(1, lit(i)))
+        const f = k * (1 + 0.5 * Math.sin(Math.PI * k))
+        m.makeScale(f, f, f).setPosition(x, y + dy + 0.03 * scale, z)
+      }
       flames.current?.setMatrixAt(i, m)
     })
     if (bowls.current) bowls.current.instanceMatrix.needsUpdate = true
@@ -120,7 +129,7 @@ export function DiyaField({ positions, flamesOnly, size = 0.05, intensity = 3, b
 
   useFrame(({ clock }) => {
     mat.uniforms.uTime.value = clock.elapsedTime
-    if (bob) place(clock.elapsedTime)
+    if (bob || lit) place(clock.elapsedTime)
   })
 
   return (
