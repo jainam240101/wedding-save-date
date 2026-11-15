@@ -6,12 +6,14 @@ import * as THREE from 'three'
 import { assets, lights, rise, world, type Vec3 } from '../config/scene'
 import { anim } from '../state/anim'
 import { DiyaField, row } from '../components/Diya'
+import { Feathers } from '../components/Feathers'
+import { OptionalModel, Prop } from '../components/Model'
 import { Flag } from '../components/Flag'
 import { Murti } from '../components/Murti'
 import { Petals } from '../components/Petals'
 import { Water } from '../components/Water'
 import { amalakaGeometry, kalashGeometry, nagaraTower, samvaranaGeometry } from '../lib/geometry'
-import { carvedSandstone, featherTexture, stoneTextures, windowGlow } from '../lib/textures'
+import { carvedSandstone, stoneTextures, windowGlow } from '../lib/textures'
 import { useStore } from '../state/store'
 
 const [CX, , CZ] = world.dwarka.templePos
@@ -146,32 +148,6 @@ function SmallShrine({ position, scale = 1 }: { position: Vec3; scale?: number }
   )
 }
 
-function Feathers() {
-  const group = useRef<THREE.Group>(null)
-  const mat = useMemo(
-    () => new THREE.MeshStandardMaterial({ map: featherTexture(), alphaTest: 0.08, transparent: true, side: THREE.DoubleSide, roughness: 0.5, metalness: 0.2, emissive: '#0d3a3a' }),
-    [],
-  )
-  const [rx, ry, rz] = world.dwarka.rkPos
-  useFrame(({ clock }) => {
-    const t = clock.elapsedTime
-    group.current?.children.forEach((c, i) => {
-      const a = t * 0.12 + i * 1.3
-      c.position.set(rx - 1.0 + Math.cos(a) * 0.4, ry + 0.8 + ((t * 0.08 + i * 0.27) % 1) * 1.6, rz + Math.sin(a * 1.3) * (1.3 + i * 0.2))
-      c.rotation.set(Math.sin(t * 0.6 + i) * 0.5, t * 0.3 + i, Math.sin(t * 0.4 + i * 2) * 0.6)
-    })
-  })
-  return (
-    <group ref={group}>
-      {[0, 1, 2, 3].map((i) => (
-        <mesh key={i} material={mat}>
-          <planeGeometry args={[0.16, 0.62]} />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 /**
  * Everything that belongs to the temple rises out of the sea together,
  * driven by scroll (anim.rise). It starts fully submerged under the opaque water.
@@ -301,6 +277,12 @@ export function Dwarka() {
         </Suspense>
       )}
       <Feathers />
+      {arrived &&
+        world.dwarka.peacocks.map((pk, i) => (
+          <OptionalModel key={i} url={assets.models.peacock}>
+            <Prop url={assets.models.peacock} height={pk.height} position={pk.pos} rotationY={pk.rotY} />
+          </OptionalModel>
+        ))}
       <Sparkles count={50} scale={[6, 4, 6]} position={[rx, ry + 2, rz]} size={2.5} speed={0.2} color="#ffc36b" />
 
       <DiyaField positions={ghatDiyas} scale={1.4} />

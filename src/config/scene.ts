@@ -44,7 +44,12 @@ export const copy = {
     scrollCue: 'Scroll',
   },
   dwarka: {
-    blessing: '॥ श्री कृष्णं वन्दे जगद्गुरुम् ॥',
+    /** Shown in front of Radha-Krishna. */
+    shloka: ['वसुदेवसुतं देवं कंसचाणूरमर्दनम् ।', 'देवकीपरमानन्दं कृष्णं वन्दे जगद्गुरुम् ॥'],
+    transliteration: [
+      'Vasudeva-sutam Devam, Kamsa-Chanura-Mardanam',
+      'Devaki-Paramanandam, Krishnam Vande Jagadgurum',
+    ],
     blessingEn: 'With the blessings of Shri Krishna',
     names: 'Jainam & Toshita',
     namesSub: 'are getting married',
@@ -57,6 +62,7 @@ export const copy = {
   },
   credits: {
     text: '3D murtis by Vijay Saini (Sketchfab), CC BY 4.0',
+    /** Add the peacock model credits here once you have their Sketchfab URLs/authors. */
     links: [
       {
         label: 'Lord Ganesha',
@@ -75,6 +81,9 @@ export const assets = {
   models: {
     ganesha: asset('models/ganesha.glb'),
     radhaKrishna: asset('models/radha-krishna.glb'),
+    /** Optional: if these files are missing the scene falls back gracefully. */
+    peacock: asset('models/peacock.glb'),
+    peacockFeather: asset('models/peacock-feather.glb'),
   },
   audio: {
     bell: asset('audio/bell.mp3'),
@@ -136,6 +145,8 @@ export const world = {
     rkPos: [51.8, 2.5, -26] as Vec3,
     rkHeight: 1.7,
     rkRotY: -Math.PI / 2, // face −x, toward the arriving camera
+    /** Peacocks standing beside Radha-Krishna (optional model). */
+    peacocks: [{ pos: [51.4, 2.0, -28.6] as Vec3, height: 1.25, rotY: -Math.PI / 2 - 0.5 }],
   },
 } as const
 
@@ -158,29 +169,33 @@ export const camera = {
   ] as CamKey[],
   /** Scene 2: scroll progress 0 → 1 travels along these. */
   scroll: [
-    { pos: [0, 1.66, -29.0], target: [0, 1.7, -31.2] }, //  0.00 sanctum
-    { pos: [0, 2.0, -23.0], target: [0, 1.8, -30] }, //     0.11 back out
-    { pos: [1.5, 2.3, -22.5], target: [20, 2.6, -24] }, //  0.22 turn right
-    { pos: [16, 3.2, -24], target: [64, 6, -26] }, //       0.33 toward the sea · Dwarka emerging
-    { pos: [31, 3.2, -25.5], target: [66, 16, -26] }, //    0.44 Dwarka rises · blessing
-    { pos: [45, 13, -17], target: [68, 28, -26] }, //       0.56 climbing
-    { pos: [61, 37.5, -17], target: [70.5, 39.6, -26] }, // 0.67 the flag · names
-    { pos: [46.5, 3.6, -23.8], target: [51.8, 3.4, -26] }, // 0.78 Radha-Krishna
-    { pos: [35, 5, -31], target: [64, 15, -26] }, //        0.89 pull back · date
-    { pos: [27, 6, -33], target: [64, 17, -26] }, //        1.00 end
+    { pos: [0, 1.66, -29.0], target: [0, 1.7, -31.2] }, //       0.00 sanctum
+    { pos: [0, 2.0, -23.0], target: [0, 1.8, -30] }, //          0.09 back out
+    { pos: [1.5, 2.3, -22.5], target: [20, 2.6, -24] }, //       0.18 turn right
+    { pos: [16, 3.2, -24], target: [64, 6, -26] }, //            0.27 toward the sea · Dwarka emerging
+    { pos: [31, 3.2, -25.5], target: [66, 16, -26] }, //         0.36 Dwarka risen
+    { pos: [41, 3.4, -24.8], target: [51.8, 3.3, -26] }, //      0.45 approach Radha-Krishna
+    { pos: [46.9, 3.45, -24.9], target: [51.8, 3.75, -26] }, //  0.55 Krishna · shloka
+    { pos: [47.1, 3.5, -27.2], target: [51.8, 3.75, -26] }, //   0.64 slow arc around them
+    { pos: [49, 17, -18], target: [68, 30, -26] }, //            0.73 climbing
+    { pos: [61, 37.5, -17], target: [70.5, 39.6, -26] }, //      0.82 the flag · names
+    { pos: [35, 5, -31], target: [64, 15, -26] }, //             0.91 save the date
+    { pos: [27, 6, -33], target: [64, 17, -26] }, //             1.00 end
   ] as CamKey[],
-  scrollPages: 7,
+  scrollPages: 9,
   /** Handheld sway amplitude (metres) and speed. */
   sway: { amp: 0.035, speed: 0.6 },
 } as const
 
 /** Scroll ranges (0–1) for the Dwarka overlays. */
 export const sections = {
-  blessing: [0.34, 0.5],
-  names: [0.58, 0.72],
-  date: [0.84, 1.01],
-  flagUnfurl: [0.52, 0.66],
-  end: [0.96, 1.01],
+  krishna: [0.5, 0.68],
+  names: [0.77, 0.87],
+  date: [0.89, 1.01],
+  flagUnfurl: [0.7, 0.8],
+  /** Krishna's feathers start drifting down here */
+  feathers: [0.44, 0.6],
+  end: [0.97, 1.01],
 } as const
 
 // ── Lights ───────────────────────────────────────────────────────────────────
@@ -204,7 +219,7 @@ export const brass = {
 // ── Dwarka rising from the sea ───────────────────────────────────────────────
 export const rise = {
   /** scroll range (0–1) over which the temple emerges */
-  range: [0.24, 0.47] as [number, number],
+  range: [0.2, 0.37] as [number, number],
   /** how deep it starts (metres below the surface) */
   depth: 44,
 } as const
@@ -212,7 +227,7 @@ export const rise = {
 // ── Night → dawn as you travel to Dwarka ─────────────────────────────────────
 export const dawn = {
   /** scroll range (0–1) over which the sky turns from night to sunrise */
-  range: [0.3, 0.86] as [number, number],
+  range: [0.3, 0.92] as [number, number],
   night: {
     skyTop: '#0a0920',
     horizon: '#1d1b4f',

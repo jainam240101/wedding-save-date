@@ -11,7 +11,12 @@ export function Fallback() {
         </p>
       ))}
       <hr />
-      <p className="deva small-deva">{copy.dwarka.blessing}</p>
+      {copy.dwarka.shloka.map((l) => (
+        <p key={l} className="deva small-deva">
+          {l}
+        </p>
+      ))}
+      <p className="serif-italic">{copy.dwarka.blessingEn}</p>
       <h1 className="names">{copy.dwarka.names}</h1>
       <p className="serif-italic">{copy.dwarka.namesSub}</p>
       <h2 className="date">{copy.dwarka.date}</h2>

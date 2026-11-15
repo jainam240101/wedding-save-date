@@ -15,7 +15,7 @@ const curves = (keys: CamKey[]) => ({
 })
 
 /** Section stops the reduced-motion mode snaps between (instead of flying). */
-const REDUCED_STOPS = [0, 0.44, 0.67, 0.78, 0.89, 1]
+const REDUCED_STOPS = [0, 0.36, 0.55, 0.82, 0.91, 1]
 
 /**
  * One rig drives the camera through every phase:

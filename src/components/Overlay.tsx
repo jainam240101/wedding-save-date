@@ -14,7 +14,7 @@ const fade = {
   transition: { duration: 1.4, ease },
 }
 
-type Section = 'none' | 'blessing' | 'names' | 'date'
+type Section = 'none' | 'krishna' | 'names' | 'date'
 
 /** Reads the non-reactive scroll value each frame; re-renders only when the section changes. */
 function useScrollSection() {
@@ -23,8 +23,8 @@ function useScrollSection() {
     let id = 0
     const tick = () => {
       const s = anim.scroll
-      const section: Section = inRange(s, sections.blessing)
-        ? 'blessing'
+      const section: Section = inRange(s, sections.krishna)
+        ? 'krishna'
         : inRange(s, sections.names)
           ? 'names'
           : inRange(s, sections.date)
@@ -108,7 +108,9 @@ export function Overlay() {
               {...fade}
               transition={{ ...fade.transition, delay: timings.shlokaStart + 2 * timings.shlokaLineStagger }}
             >
-              {copy.ganesh.transliteration.join(' / ')}
+              {copy.ganesh.transliteration[0]}
+              <br />
+              {copy.ganesh.transliteration[1]}
             </motion.p>
             <motion.p
               className="deva salutation"
@@ -132,11 +134,22 @@ export function Overlay() {
 
       {/* Scene 2: Dwarka copy */}
       <AnimatePresence mode="wait">
-        {phase === 'dwarka' && section === 'blessing' && (
-          <motion.div key="blessing" className="overlay top" {...fade}>
+        {phase === 'dwarka' && section === 'krishna' && (
+          <motion.div key="krishna" className="overlay top" {...fade}>
             <div className="scrim" />
-            <p className="deva shloka">{copy.dwarka.blessing}</p>
-            <p className="serif-italic">{copy.dwarka.blessingEn}</p>
+            {copy.dwarka.shloka.map((l, i) => (
+              <motion.p key={l} className="deva shloka" {...fade} transition={{ ...fade.transition, delay: 0.2 + i * 0.9 }}>
+                {l}
+              </motion.p>
+            ))}
+            <motion.p className="translit" {...fade} transition={{ ...fade.transition, delay: 1.9 }}>
+              {copy.dwarka.transliteration[0]}
+              <br />
+              {copy.dwarka.transliteration[1]}
+            </motion.p>
+            <motion.p className="serif-italic" {...fade} transition={{ ...fade.transition, delay: 2.5 }}>
+              {copy.dwarka.blessingEn}
+            </motion.p>
           </motion.div>
         )}
         {phase === 'dwarka' && section === 'names' && (
