@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { calendar, countdown, weddingDate } from '../config/content'
 
@@ -56,8 +55,8 @@ const CalIcon = () => (
   </svg>
 )
 
-/** Live countdown to the wedding with "add to calendar" buttons. */
-export function Countdown() {
+/** Live countdown (days, hours, minutes, seconds) and the "add to calendar" buttons, without a card. */
+export function CountdownBody() {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000)
@@ -66,13 +65,7 @@ export function Countdown() {
   const left = TARGET - now
   const values = parts(left)
   return (
-    <motion.div
-      className="paper-card"
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.4 }}
-      transition={{ duration: 1.1 }}
-    >
+    <>
       <p className="cinzel card-kicker">{countdown.heading}</p>
       {left > 0 ? (
         <div className="countdown" role="timer" aria-live="off">
@@ -86,7 +79,6 @@ export function Countdown() {
       ) : (
         <h2 className="card-title">{countdown.done}</h2>
       )}
-      <p className="card-line">{weddingDate.display} · Austin, TX</p>
       <div className="cal-btns">
         <button className="cal-btn" onClick={downloadIcs}>
           <CalIcon /> Apple Calendar
@@ -95,6 +87,6 @@ export function Countdown() {
           <CalIcon /> Google Calendar
         </a>
       </div>
-    </motion.div>
+    </>
   )
 }

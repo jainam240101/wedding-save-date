@@ -44,12 +44,13 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 Loading → Gate (tap rings the bell) → doors open + flute → glide through the verandah (lotus ponds,
 flower beds, colonnades) into the Ganesh sanctum (singhasan) → shloka → scroll unlocks → Dwarka rises
 from the sea → Radha-Krishna + shloka → up and over into the palace courtyard → **page sections**:
-family cards → Save the Date scratch card (petals) → countdown + calendar buttons → location →
+family cards → Save the Date scratch card; scratching it bursts confetti + petals and opens the same
+card to show the countdown, calendar buttons and location (one screen) →
 Our Story (3D) → Celebrations: Haldi, Mehendi, Wedding (3D) → footer with credits.
 
 - Journey camera stops: `camera.scroll` in `scene.ts`; Krishna text range: `sections`.
 - Page copy (names, parents, dates, story captions, functions): `src/config/content.ts`.
-- Page sections: `src/components/PageSections.tsx` (+ `ScratchCard`, `Countdown`).
+- Page sections: `src/components/PageSections.tsx` (+ `ScratchCard`, which holds `CountdownBody` and the location, `Confetti`).
 - 3D chapters: sections with `data-chapter` switch the world behind them (`ScrollArea` →
   `anim.chapter/chapterP`). Worlds: `src/scenes/Worlds.tsx` (Story, Haldi, Mehendi, Wedding),
   positions/cameras/time-of-day in `worlds` + `chapters` in `scene.ts`. Each chapter is preceded by

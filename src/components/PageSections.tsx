@@ -1,9 +1,8 @@
 import { motion } from 'framer-motion'
 import { useEffect, useState } from 'react'
-import { celebrations, families, footer, functions, location, story, type FunctionInfo } from '../config/content'
+import { celebrations, families, footer, functions, story, type FunctionInfo } from '../config/content'
 import { copy } from '../config/scene'
 import { anim } from '../state/anim'
-import { Countdown } from './Countdown'
 import { ScratchCard } from './ScratchCard'
 
 /**
@@ -52,19 +51,6 @@ function Families() {
       <motion.p className="ribbon" {...rise} transition={{ ...rise.transition, delay: 0.7 }}>
         <span className="deva">सर्वे भवन्तु सुखिनः</span> — <em>May all be happy</em>
       </motion.p>
-    </section>
-  )
-}
-
-function Location() {
-  return (
-    <section className="page-sec">
-      <motion.div className="paper-card" {...rise}>
-        <p className="cinzel card-kicker">{location.heading}</p>
-        <h2 className="card-title">{location.city}</h2>
-        <p className="card-line">{location.venue}</p>
-        <p className="card-note">{location.note}</p>
-      </motion.div>
     </section>
   )
 }
@@ -146,13 +132,10 @@ export function PageSections() {
   return (
     <div className="page">
       <Families />
+      {/* save the date → (scratch) → countdown, calendar and location, all on one screen */}
       <section className="page-sec">
         <ScratchCard />
       </section>
-      <section className="page-sec">
-        <Countdown />
-      </section>
-      <Location />
 
       <Band kicker={story.kicker} title={story.title} text="Scroll to see how two paths became one." />
       <section className="chapter-sec" data-chapter="story" style={{ height: '520svh' }}>

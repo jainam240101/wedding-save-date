@@ -1,18 +1,47 @@
-import { motion } from 'framer-motion'
+import { AnimatePresence, motion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { saveTheDate, weddingDate } from '../config/content'
+import { createPortal } from 'react-dom'
+import { location, saveTheDate, weddingDate } from '../config/content'
 import { anim } from '../state/anim'
+import { Confetti } from './Confetti'
+import { CountdownBody } from './Countdown'
 
 const REVEAL_AT = 0.5 // fraction scratched before the rest clears itself
 
 /**
  * "Save the Date" scratch card: a gold foil you scratch with a finger or mouse.
- * Once about half is cleared the foil dissolves, petals start falling and (on Android)
- * the phone gives a little buzz.
+ * Once about half is cleared the foil dissolves, confetti bursts, petals start falling,
+ * (on Android) the phone gives a little buzz, and the card opens up — all on the same
+ * screen — to show the countdown, the calendar buttons and the location.
  */
 export function ScratchCard() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [revealed, setRevealed] = useState(false)
+  const [burst, setBurst] = useState(0)
+  const celebrate = () => {
+    setRevealed(true)
+    setBurst(performance.now())
+    anim.petalsAt = performance.now()
+  }
+  const celebrateRef = useRef(celebrate)
+  celebrateRef.current = celebrate
+  const card = useRef<HTMLDivElement>(null)
+
+  // once the card has opened up, glide the page so the whole card is on screen
+  useEffect(() => {
+    if (!revealed) return
+    const id = window.setTimeout(() => {
+      const el = card.current
+      const area = el?.closest('.scroll-area')
+      if (!el || !area) return
+      const r = el.getBoundingClientRect()
+      const top = 70 // clear of the corner flags
+      const room = window.innerHeight - top - 12
+      const delta = r.height <= room ? r.top + r.height / 2 - (top + room / 2) : r.top - top
+      if (Math.abs(delta) > 8) area.scrollBy({ top: delta, behavior: 'smooth' })
+    }, 900)
+    return () => window.clearTimeout(id)
+  }, [revealed])
 
   useEffect(() => {
     const c = canvas.current
@@ -95,8 +124,7 @@ export function ScratchCard() {
     const reveal = () => {
       if (done) return
       done = true
-      setRevealed(true)
-      anim.petalsAt = performance.now()
+      celebrateRef.current()
       try {
         navigator.vibrate?.([20, 30, 40])
       } catch {
@@ -120,7 +148,8 @@ export function ScratchCard() {
   const { day, month, year } = weddingDate.dateParts
   return (
     <motion.div
-      className="paper-card scratch-wrap"
+      ref={card}
+      className={'paper-card scratch-wrap' + (revealed ? ' is-revealed' : '')}
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.4 }}
@@ -146,13 +175,45 @@ export function ScratchCard() {
       </div>
       <p className="card-note">{revealed ? saveTheDate.revealed : 'Use your finger to scratch the gold'}</p>
       {!revealed && (
-        <button className="link-btn" onClick={() => {
-          setRevealed(true)
-          anim.petalsAt = performance.now()
-        }}>
+        <button className="link-btn" onClick={celebrate}>
           Just show me
         </button>
       )}
+
+      {/* opens up under the date once it is revealed */}
+      <AnimatePresence>
+        {revealed && (
+          <motion.div
+            className="reveal-more"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            transition={{ height: { duration: 0.8, ease: [0.22, 0.61, 0.36, 1] }, opacity: { duration: 0.6, delay: 0.35 } }}
+          >
+            <div className="reveal-inner">
+              <div className="reveal-rule" aria-hidden>
+                ✦
+              </div>
+              <CountdownBody />
+              <div className="reveal-rule" aria-hidden>
+                ✦
+              </div>
+              <div className="where">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden>
+                  <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  <circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                </svg>
+                <div>
+                  <p className="where-city">{location.city}</p>
+                  <p className="where-venue">
+                    {location.venue} · <em>{location.note}</em>
+                  </p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+      {createPortal(<Confetti fire={burst} />, document.body)}
     </motion.div>
   )
 }
