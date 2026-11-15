@@ -192,7 +192,7 @@ export function Dwarka() {
   const groundMat = useMemo(() => {
     const tex = stoneTextures('grey')
     const map = tex.map.clone()
-    map.repeat.set(110, 220)
+    map.repeat.set(300, 440)
     map.needsUpdate = true
     return new THREE.MeshStandardMaterial({ map, roughness: 0.95, color: dawn.day.ground })
   }, [])
@@ -225,8 +225,8 @@ export function Dwarka() {
   return (
     <group>
       {/* land the Ganesh shrine stands on, ending at a stone ghat */}
-      <mesh material={groundMat} rotation-x={-Math.PI / 2} position={[(shore - 420) / 2, 0, -26]}>
-        <planeGeometry args={[shore + 420, 900]} />
+      <mesh material={groundMat} rotation-x={-Math.PI / 2} position={[(shore - 1200) / 2, 0, -26]}>
+        <planeGeometry args={[shore + 1200, 1800]} />
       </mesh>
       <mesh material={tierMat} position={[shore - 0.4, -0.15, -40]}>
         <boxGeometry args={[0.8, 0.5, 260]} />

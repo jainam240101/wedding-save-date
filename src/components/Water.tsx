@@ -146,8 +146,8 @@ export function Water({ lights, moonDir }: { lights: { pos: Vec3; color: string;
     }
   })
   return (
-    <mesh material={mat} rotation-x={-Math.PI / 2} position={[300, -0.25, -26]}>
-      <planeGeometry args={[1000, 1000, 1, 1]} />
+    <mesh material={mat} rotation-x={-Math.PI / 2} position={[500, -0.25, -26]}>
+      <planeGeometry args={[1600, 1800, 1, 1]} />
     </mesh>
   )
 }

@@ -110,9 +110,9 @@ export const render = {
     dwarka: { near: 45, far: 320 },
   },
   fogMorning: {
-    gate: { near: 60, far: 380 },
-    ganesh: { near: 60, far: 380 },
-    dwarka: { near: 80, far: 520 },
+    gate: { near: 120, far: 900 },
+    ganesh: { near: 120, far: 900 },
+    dwarka: { near: 140, far: 1000 },
   },
 } as const
 
@@ -309,21 +309,28 @@ export const landscape = {
   trees: 220,
   palms: 46,
   /**
-   * Where copies of mountain-range.glb go. Each sits on a circle around `around`:
-   * `angle` in degrees (0 = +x, the open sea / sunrise), `radius` and `width` in metres,
-   * `flip` mirrors it so neighbouring copies don't look identical, `sink` hides the base.
+   * Where copies of mountain-range.glb go (a square terrain tile). Each copy sits on a circle
+   * around `around`: `angle` in degrees (0 = +x, the open sea; the sun rises at ~23°),
+   * `radius` and `width` in metres. Each copy's borders are tapered so it slopes into the
+   * water/ground instead of ending in a cliff. `flip` mirrors a copy and
+   * `turn` spins it (degrees) so neighbours don't look identical.
    */
+  mountainHeight: 1.8, // vertical exaggeration of the model
   mountainModels: [
-    // headlands either side of the bay, framing Dwarka (the gap at ~0–30° is left open for the sun)
-    { around: [64, 0, -26] as Vec3, angle: 52, radius: 240, width: 300, flip: false, sink: 4 },
-    { around: [64, 0, -26] as Vec3, angle: 88, radius: 260, width: 320, flip: true, sink: 4 },
-    { around: [64, 0, -26] as Vec3, angle: -38, radius: 250, width: 300, flip: true, sink: 4 },
-    { around: [64, 0, -26] as Vec3, angle: -78, radius: 270, width: 340, flip: false, sink: 4 },
-    // inland ranges behind the gate and the Ganesh shrine
-    { around: [10, 0, -26] as Vec3, angle: 135, radius: 330, width: 380, flip: false, sink: 6 },
-    { around: [10, 0, -26] as Vec3, angle: 180, radius: 340, width: 400, flip: true, sink: 6 },
-    { around: [10, 0, -26] as Vec3, angle: 225, radius: 330, width: 380, flip: false, sink: 6 },
-    { around: [10, 0, -26] as Vec3, angle: 270, radius: 320, width: 360, flip: true, sink: 6 },
+    // right side of the bay (+z), running round toward the land
+    { around: [64, 0, -26] as Vec3, angle: 52, radius: 340, width: 364, flip: false, turn: 0 },
+    { around: [64, 0, -26] as Vec3, angle: 82, radius: 330, width: 390, flip: true, turn: 90 },
+    { around: [64, 0, -26] as Vec3, angle: 112, radius: 340, width: 390, flip: false, turn: 180 },
+    // left side of the bay (−z)
+    { around: [64, 0, -26] as Vec3, angle: -12, radius: 360, width: 364, flip: true, turn: 270 },
+    { around: [64, 0, -26] as Vec3, angle: -42, radius: 340, width: 390, flip: false, turn: 90 },
+    { around: [64, 0, -26] as Vec3, angle: -72, radius: 330, width: 390, flip: true, turn: 0 },
+    { around: [64, 0, -26] as Vec3, angle: -102, radius: 340, width: 390, flip: false, turn: 180 },
+    // inland, behind the gate and the Ganesh shrine
+    { around: [10, 0, -26] as Vec3, angle: 135, radius: 380, width: 416, flip: true, turn: 270 },
+    { around: [10, 0, -26] as Vec3, angle: 165, radius: 390, width: 416, flip: false, turn: 0 },
+    { around: [10, 0, -26] as Vec3, angle: 195, radius: 390, width: 416, flip: true, turn: 90 },
+    { around: [10, 0, -26] as Vec3, angle: 225, radius: 380, width: 416, flip: false, turn: 180 },
   ],
 } as const
 

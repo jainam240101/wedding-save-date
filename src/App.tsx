@@ -51,7 +51,7 @@ export default function App() {
         className="stage"
         dpr={dpr}
         gl={{ antialias: !lowPower, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: render.exposure }}
-        camera={{ fov: camera.fovLandscape, near: 0.1, far: 900, position: [0, camera.gate.y, 8] }}
+        camera={{ fov: camera.fovLandscape, near: 0.1, far: 1500, position: [0, camera.gate.y, 8] }}
       >
         <PerformanceMonitor
           onDecline={() => {

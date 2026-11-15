@@ -278,26 +278,67 @@ export function Landscape() {
 }
 
 /**
- * Copies of the mountain-range model placed on circles around the bay and inland,
- * each turned so its long side faces the middle of the scene. Distance fog gives the
- * far ones a natural hazy, bluish fade.
+ * Copies of the mountain-range model (a square terrain tile) placed in overlapping rings
+ * around the bay and inland, with their borders tapered so they slope into the water/ground.
+ * Distance fog gives the far ones a natural hazy fade.
  */
 function MountainRanges() {
   const base = useNormalizedModel(assets.models.mountains, 1, { by: 'longest', envMapIntensity: 0.4 })
+
+  // Taper the tile's borders: the model is a square cut out of a larger terrain, so its
+  // edges stand as cliffs. Lower the terrain smoothly toward every edge so each copy slopes
+  // naturally into the water/ground and the whole range stays visible.
+  const tapered = useMemo(() => {
+    const t = base.clone(true)
+    t.updateMatrixWorld(true)
+    const box = new THREE.Box3().setFromObject(t)
+    const size = box.getSize(new THREE.Vector3())
+    const band = 0.22 // fraction of the tile over which the edge slopes down
+    const v = new THREE.Vector3()
+    t.traverse((o) => {
+      const m = o as THREE.Mesh
+      if (!m.isMesh) return
+      // work in plain floats: the optimised model stores quantized (int16) positions/normals
+      const g = m.geometry.clone()
+      const src = g.attributes.position
+      const pos = new Float32Array(src.count * 3)
+      for (let i = 0; i < src.count; i++) pos.set([src.getX(i), src.getY(i), src.getZ(i)], i * 3)
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3))
+      g.deleteAttribute('normal')
+      m.geometry = g
+      const inv = m.matrixWorld.clone().invert()
+      const p = g.attributes.position
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld)
+        const u = (v.x - box.min.x) / size.x
+        const w = (v.z - box.min.z) / size.z
+        const d = Math.min(u, 1 - u, w, 1 - w) / band
+        const k = THREE.MathUtils.smoothstep(Math.min(1, Math.max(0, d)), 0, 1)
+        v.y = box.min.y + (v.y - box.min.y) * k
+        v.applyMatrix4(inv)
+        p.setXYZ(i, v.x, v.y, v.z)
+      }
+      m.geometry.computeVertexNormals()
+    })
+    return t
+  }, [base])
+
   const copies = useMemo(
     () =>
       landscape.mountainModels.map((m) => {
         // wrap the clone: `base` already carries the normalising scale (longest side = 1 m)
         const o = new THREE.Group()
-        o.add(base.clone(true))
+        const inner = tapered.clone(true)
+        inner.rotation.y = THREE.MathUtils.degToRad(m.turn)
+        o.add(inner)
         const a = THREE.MathUtils.degToRad(m.angle)
-        o.position.set(m.around[0] + Math.cos(a) * m.radius, -m.sink, m.around[2] + Math.sin(a) * m.radius)
-        // long axis (x) tangent to the circle, so the range faces the centre
-        o.rotation.y = -a - Math.PI / 2
-        o.scale.set(m.flip ? -m.width : m.width, m.width, m.width)
+        const h = landscape.mountainHeight
+        const sink = 1.5 // tapered edges meet y = 0; tuck them just under the water/ground
+        o.position.set(m.around[0] + Math.cos(a) * m.radius, -sink, m.around[2] + Math.sin(a) * m.radius)
+        o.scale.set(m.flip ? -m.width : m.width, m.width * h, m.width)
         return o
       }),
-    [base],
+    [tapered],
   )
   return (
     <group>
