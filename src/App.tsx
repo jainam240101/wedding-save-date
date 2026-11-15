@@ -20,6 +20,7 @@ import { Dwarka } from './scenes/Dwarka'
 import { GaneshTemple } from './scenes/GaneshTemple'
 import { Gate } from './scenes/Gate'
 import { PalaceCourt } from './scenes/PalaceCourt'
+import { Verandah } from './scenes/Verandah'
 import { HaldiWorld, MehendiWorld, StoryWorld, WeddingWorld } from './scenes/Worlds'
 import { useStore } from './state/store'
 
@@ -80,6 +81,7 @@ export default function App() {
           <BrassEnvironment intensity={0.8} />
           <Chapter ids={['journey']}>
             <Gate />
+            <Verandah />
             <GaneshTemple />
             <Landscape />
             <Dwarka />

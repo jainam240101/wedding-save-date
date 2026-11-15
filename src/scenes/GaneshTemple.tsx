@@ -51,7 +51,7 @@ export function GaneshTemple() {
   })
 
   const diyas = useMemo(() => {
-    const path: Vec3[] = [...row([-1.45, 0.02, -1.5], [-1.45, 0.02, Z + 4.5], 16), ...row([1.45, 0.02, -1.5], [1.45, 0.02, Z + 4.5], 16)]
+    const path: Vec3[] = [...row([-1.0, 0.02, -1.5], [-1.0, 0.02, Z + 4.5], 16), ...row([1.0, 0.02, -1.5], [1.0, 0.02, Z + 4.5], 16)]
     const steps: Vec3[] = row([-1.0, FLOOR + 0.02, IN.front + 1.5], [1.0, FLOOR + 0.02, IN.front + 1.5], 6)
     const inside: Vec3[] = [
       ...row([-1.9, FLOOR + 0.02, IN.front - 0.4], [-1.9, FLOOR + 0.02, IN.back + 0.5], 6),

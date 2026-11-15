@@ -724,3 +724,12 @@ body {
   color: #8a5a14;
   font-size: 0.95rem;
 }
+
+/* wide screens: function cards sit to the left so the scene stays in view */
+@media (min-width: 900px) and (min-aspect-ratio: 4/3) {
+  .sticky-cap.bottom {
+    justify-content: flex-start;
+    top: calc(50svh - 110px);
+    padding-left: 5vw;
+  }
+}

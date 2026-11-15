@@ -156,6 +156,7 @@ export type Spot = { x: number; z: number; s: number; rot: number }
 
 const blocked = (x: number, z: number) =>
   (Math.abs(x) < 3.4 && z > -27 && z < 14) || // the path the camera glides along
+  (Math.abs(x) < 11 && z > -26 && z < -1) || // the verandah, ponds and flower beds
   (Math.abs(x) < 5.5 && z > -38 && z <= -27) || // the shrine
   (x > -4 && x < 27 && z > -28.5 && z < -20) || // the turn toward the sea
   (Math.abs(z) < 1.2 && Math.abs(x) < 16) || // gate walls
@@ -254,7 +255,7 @@ export function Landscape() {
       // flanking the camera as it crosses the shore
       ...scatter(8, 51, { x: [14, 25], z: [-34, -15] }, [0.95, 1.25]),
       // along the path to the shrine and peeking over the gate wall
-      ...scatter(Math.round(landscape.palms * 0.3), 41, { x: [-11, 11], z: [-30, -3] }, [0.85, 1.15]),
+      ...scatter(Math.round(landscape.palms * 0.3), 41, { x: [-17, 17], z: [-30, -3] }, [0.85, 1.15]),
     ],
     [],
   )

@@ -175,8 +175,9 @@ export const camera = {
   intro: [
     { pos: [0, 1.85, 6], target: [0, 2.05, 0] },
     { pos: [0, 1.8, 1.2], target: [0, 1.7, -10] },
-    { pos: [0.3, 1.9, -10], target: [0, 1.6, -30] },
-    { pos: [-0.2, 1.8, -23], target: [0, 1.6, -31] },
+    { pos: [0.2, 2.0, -6], target: [-5.5, 0.4, -12] }, // look left across the lotus pond
+    { pos: [-0.2, 2.0, -13], target: [5.5, 0.4, -18] }, // …then right across the other
+    { pos: [-0.2, 1.8, -21], target: [0, 1.6, -31] },
     { pos: [0, 1.7, -27.2], target: [0, 1.68, -31.2] },
     { pos: [0, 1.8, -28.45], target: [0, 1.85, -31.2] },
   ] as CamKey[],

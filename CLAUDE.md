@@ -41,7 +41,18 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 - Optional models (`peacock.glb`, `peacock-feather.glb`) load only if present (`OptionalModel`)
 
 ## Flow
-Loading (real progress) → Gate (tap anywhere rings the bell) → doors open + flute → automatic glide into the
-Ganesh sanctum → shloka → scroll unlocks → Dwarka: blessing → flag + names → Radha-Krishna → date + petals →
-"Venue & RSVP — coming soon" + credits. Text ranges are `sections` in `scene.ts`; camera stops are `camera.scroll`.
-In dev, `window.__anim` exposes live animation values (scroll, intro, doors).
+Loading → Gate (tap rings the bell) → doors open + flute → glide through the verandah (lotus ponds,
+flower beds, colonnades) into the Ganesh sanctum (singhasan) → shloka → scroll unlocks → Dwarka rises
+from the sea → Radha-Krishna + shloka → up and over into the palace courtyard → **page sections**:
+family cards → Save the Date scratch card (petals) → countdown + calendar buttons → location →
+Our Story (3D) → Celebrations: Haldi, Mehendi, Wedding (3D) → footer with credits.
+
+- Journey camera stops: `camera.scroll` in `scene.ts`; Krishna text range: `sections`.
+- Page copy (names, parents, dates, story captions, functions): `src/config/content.ts`.
+- Page sections: `src/components/PageSections.tsx` (+ `ScratchCard`, `Countdown`).
+- 3D chapters: sections with `data-chapter` switch the world behind them (`ScrollArea` →
+  `anim.chapter/chapterP`). Worlds: `src/scenes/Worlds.tsx` (Story, Haldi, Mehendi, Wedding),
+  positions/cameras/time-of-day in `worlds` + `chapters` in `scene.ts`. Each chapter is preceded by
+  an opaque `.band` so the world switch happens off screen. `<Chapter ids>` hides inactive worlds.
+- Shared pieces (palace, chhatri, mandap, sacred fire, fireworks, figures): `src/components/Architecture.tsx`.
+- In dev, `window.__anim`, `window.__store` and `window.__scene` expose live state for debugging.
