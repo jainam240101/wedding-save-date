@@ -32,13 +32,23 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 - `src/scenes/` — Gate, GaneshTemple, Dwarka
 - `src/components/` — Murti, Diya, Flag, Water, Petals, Overlay
 - `src/audio/sound.ts` — Howler wrapper + mute state
-- `src/lib/guest.ts` — `?g=<code>` stub for personalised links (later part)
 - `src/components/CameraRig.tsx` — camera for every phase + `Director` (GSAP: bell → doors → glide)
 - `src/components/ScrollArea.tsx` — native scroll layer; scroll drives the camera (locked until the intro ends)
 - `src/state/store.ts` (zustand: phase loading→gate→opening→ganesh→dwarka) · `src/state/anim.ts` (per-frame values)
 - Dev-only routes use the hash: `#/murti` shows the murtis + peacock models with the brass sliders
 - Time of day: `SKY_MODE` in `scene.ts` — `'morning'` (bright, default) or `'nightToDawn'`
 - Optional models (`peacock.glb`, `peacock-feather.glb`) load only if present (`OptionalModel`)
+
+## Personal invites + RSVP (Google Sheet)
+- Guest links `?g=<code>` (or `#g=`) → `src/guest/useGuest.ts` looks the guest up at page load (parallel with
+  the 3D, 5 s timeout, sessionStorage cache; failures fall back to generic silently).
+- Greeting on the gate (`Overlay.tsx`), personal line on the revealed date card (`ScratchCard.tsx`),
+  RSVP section after the date (`src/guest/RsvpSection.tsx`, copy `rsvpCopy` in `content.ts`).
+- Backend: `apps-script/Code.gs` (Apps Script web app bound to the sheet). Setup: `docs/SHEET_SETUP.md`.
+  URL in `VITE_SHEET_API_URL` (`.env.local`; GitHub Actions variable for deploys).
+- Mock mode (`src/data/mockGuests.json`) in `npm run dev` without the URL, or with `?mock=1`.
+  Mock codes: `aniket`, `priya-rahul`, `neha-karan-ria`, `meera-dev` (already RSVP'd); `&closed=1`, `&mockfail=1`.
+- `npm test`: `formatNames` + `Code.gs` (run against a fake spreadsheet).
 
 ## Flow
 **`SAVE_THE_DATE_ONLY` in `scene.ts` (currently `true`)**: the site ends at the Save the Date card

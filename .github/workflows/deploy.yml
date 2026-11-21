@@ -25,6 +25,10 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Build
+        env:
+          # the Apps Script /exec URL (repo Settings → Secrets and variables → Actions → Variables).
+          # Empty → the site shows no guest names and "RSVPs are closed".
+          VITE_SHEET_API_URL: ${{ vars.VITE_SHEET_API_URL }}
         run: |
           REPO="${{ github.event.repository.name }}"
           # <user>.github.io repos are served from the root; project repos from /<repo>/
