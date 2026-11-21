@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { lookupGuest, lookupSettings, type Guest, type Rsvp, type RsvpSettings } from './api'
+import { formatNames } from './formatNames'
 
 /**
  * Who is visiting. Started once, from main.tsx, as the page loads (in parallel with the 3D
@@ -62,6 +63,12 @@ function writeCache(code: string, v: Cached) {
   }
 }
 
+/** Browser tab: "Priya & Rahul — you're invited · Toshita & Jainam" */
+function personaliseTitle(g: Guest) {
+  const names = formatNames(g.names)
+  if (names) document.title = `${names} — you’re invited · Toshita & Jainam`
+}
+
 let started = false
 /** Kick off the lookup (idempotent). Call as early as possible. */
 export function startGuestLookup() {
@@ -79,12 +86,14 @@ export function startGuestLookup() {
   const cached = readCache(code)
   if (cached) {
     set({ status: 'guest', guest: cached.guest, settings: cached.settings })
+    personaliseTitle(cached.guest)
     return
   }
   lookupGuest(code)
     .then((r) => {
       if (r.kind === 'guest') {
         set({ status: 'guest', guest: r.guest, settings: r.settings })
+        personaliseTitle(r.guest)
         writeCache(code, { guest: r.guest, settings: r.settings })
       } else {
         set({ status: 'notFound', settings: r.settings })

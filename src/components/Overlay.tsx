@@ -6,6 +6,8 @@ import { copy, sections, timings } from '../config/scene'
 import { anim } from '../state/anim'
 import { CornerFlags } from './CornerFlags'
 import { inRange, useStore } from '../state/store'
+import { formatNames } from '../guest/formatNames'
+import { useKnownGuest } from '../guest/useGuest'
 
 const ease = [0.22, 0.61, 0.36, 1] as const
 const fade = {
@@ -57,6 +59,7 @@ export function Overlay() {
   const fadeKey = useStore((s) => s.fadeKey)
   const set = useStore((s) => s.set)
   const { muted, toggle } = useSound()
+  const guest = useKnownGuest()
   const { section, top } = useScrollSection()
 
   const ring = () => {
@@ -85,6 +88,21 @@ export function Overlay() {
         {phase === 'gate' && (
           <motion.button key="gate" className="gate-tap" onClick={ring} aria-label={copy.gate.prompt} {...fade} exit={{ opacity: 0 }}>
             <span className="gate-prompt">
+              {/* personal invite: "Dear Priya & Rahul," (plain text, never HTML) */}
+              <AnimatePresence>
+                {guest && guest.names.length > 0 && (
+                  <motion.span
+                    key="dear"
+                    className="gate-dear"
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 1.2, ease }}
+                  >
+                    <span className="dear-names">Dear {formatNames(guest.names)},</span>
+                    {guest.note && <span className="dear-note">{guest.note}</span>}
+                  </motion.span>
+                )}
+              </AnimatePresence>
               <span className="deva small-deva">{copy.gate.kicker}</span>
               <span className="cinzel gate-line">{copy.gate.prompt}</span>
               <span className="pulse" />

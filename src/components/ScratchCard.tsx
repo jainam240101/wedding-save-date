@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom'
 import { location, saveTheDate, weddingDate } from '../config/content'
 import { anim } from '../state/anim'
 import { useStore } from '../state/store'
+import { formatNames } from '../guest/formatNames'
+import { useKnownGuest } from '../guest/useGuest'
 import { Confetti } from './Confetti'
 import { CountdownBody } from './Countdown'
 
@@ -18,6 +20,7 @@ const REVEAL_AT = 0.5 // fraction scratched before the rest clears itself
 export function ScratchCard() {
   const canvas = useRef<HTMLCanvasElement>(null)
   const revealed = useStore((st) => st.dateRevealed)
+  const guest = useKnownGuest()
   const setRevealed = (v: boolean) => useStore.getState().set({ dateRevealed: v })
   const [burst, setBurst] = useState(0)
   const celebrate = () => {
@@ -176,6 +179,16 @@ export function ScratchCard() {
         />
       </div>
       <p className="card-note">{revealed ? saveTheDate.revealed : 'Use your finger to scratch the gold'}</p>
+      {revealed && guest && guest.names.length > 0 && (
+        <motion.p
+          className="card-personal"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.5 }}
+        >
+          …and we’d love you there, {formatNames(guest.names)}.
+        </motion.p>
+      )}
       {!revealed && (
         <button className="link-btn" onClick={celebrate}>
           Just show me
