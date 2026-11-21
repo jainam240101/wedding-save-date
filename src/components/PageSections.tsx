@@ -5,6 +5,7 @@ import { copy, SAVE_THE_DATE_ONLY } from '../config/scene'
 import { anim } from '../state/anim'
 import { useStore } from '../state/store'
 import { ScratchCard } from './ScratchCard'
+import { RsvpSection } from '../guest/RsvpSection'
 
 /**
  * Everything after the 3D journey, as a normal scrolling page over the 3D background.
@@ -146,17 +147,12 @@ export function PageSections() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 1.6, duration: 0.9 }}
             >
-              {SAVE_THE_DATE_ONLY ? (
-                saveTheDate.next
-              ) : (
-                <>
-                  Scroll for our story <span aria-hidden>↓</span>
-                </>
-              )}
+              {saveTheDate.rsvpCue} <span aria-hidden>↓</span>
             </motion.p>
           )}
         </AnimatePresence>
       </section>
+      {revealed && <RsvpSection />}
       {revealed && (SAVE_THE_DATE_ONLY ? <Footer /> : <RestOfPage />)}
     </div>
   )

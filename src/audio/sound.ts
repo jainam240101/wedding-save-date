@@ -89,3 +89,14 @@ export function enter() {
     /* iOS: no vibrate */
   }
 }
+
+/** A soft bell (e.g. when a guest accepts the invitation). Silent if the bell file is missing. */
+export function softBell(volume = 0.35) {
+  try {
+    if (!bell || bell.state() !== 'loaded') return
+    const id = bell.play()
+    bell.volume(volume, id)
+  } catch {
+    /* ignore */
+  }
+}

@@ -47,6 +47,8 @@ export type RsvpPayload = {
   guestCount: number
   dietary: string
   message: string
+  /** browser name, recorded in the sheet's user_agent column (Apps Script can't see request headers) */
+  userAgent?: string
 }
 
 export type LookupResult =
@@ -172,6 +174,7 @@ export async function submitRsvp(p: RsvpPayload): Promise<SubmitResult> {
     guestCount: p.attending === 'yes' ? Math.max(1, Math.floor(p.guestCount)) : 0,
     dietary: p.attending === 'yes' ? str(p.dietary, LIMITS.dietary) : '',
     message: str(p.message, LIMITS.message),
+    userAgent: navigator.userAgent.slice(0, 300),
   }
   const rsvp: Rsvp = { attending: body.attending, guestCount: body.guestCount, dietary: body.dietary, message: body.message }
 
