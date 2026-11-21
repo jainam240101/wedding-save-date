@@ -1,0 +1,14 @@
+{
+  "settings": { "rsvpOpen": true, "deadline": null, "openMaxGuests": 2 },
+  "guests": {
+    "aniket": { "names": "Aniket", "maxGuests": 1, "note": "", "rsvp": null },
+    "priya-rahul": { "names": "Priya, Rahul", "maxGuests": 2, "note": "Can't wait to dance with you!", "rsvp": null },
+    "neha-karan-ria": { "names": "Neha, Karan, Ria", "maxGuests": 3, "note": "", "rsvp": null },
+    "meera-dev": {
+      "names": "Meera, Dev",
+      "maxGuests": 2,
+      "note": "The best roommates ever.",
+      "rsvp": { "attending": "yes", "guestCount": 2, "dietary": "Vegetarian", "message": "So happy for you both!" }
+    }
+  }
+}

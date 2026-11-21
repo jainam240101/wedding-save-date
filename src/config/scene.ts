@@ -398,9 +398,4 @@ export const landscape = {
   ],
 } as const
 
-// ── Feature flags for later parts (venue / RSVP / personalised links) ────────
-export const features = {
-  venueAndRsvp: false,
-  /** Apps Script web-app URL. Used for both guest lookup (?g=) and RSVP POST. */
-  appsScriptUrl: '',
-} as const
+// Personal invite links + RSVP: see src/guest/ (the sheet's web-app URL is VITE_SHEET_API_URL).

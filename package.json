@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "optimize": "bash scripts/optimize-models.sh",
-    "model-stats": "node scripts/model-stats.mjs"
+    "model-stats": "node scripts/model-stats.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
@@ -35,6 +36,7 @@
     "leva": "^0.10.1",
     "oxlint": "^1.90.0",
     "typescript": "~7.0.2",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "vitest": "^5.1.1"
   }
 }
