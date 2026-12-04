@@ -4,7 +4,7 @@ The site reads guests from, and writes RSVPs to, the **"Wedding Invites"** Googl
 Google Apps Script attached to it. No other server. You do this once; it takes about 15 minutes.
 
 ```
-Guest opens  https://<your-project>.vercel.app/?g=priya-rahul
+Guest opens  https://jainam240101.github.io/wedding-save-date/?g=priya-rahul
    → the site asks the script for row "priya-rahul" (only that row, never the list)
    → "Dear Priya & Rahul," on the doors, their names on the RSVP
    → RSVP → the script writes one row per invite in the RSVPs tab (changes update it)
@@ -50,7 +50,7 @@ The `link` and `whatsapp` columns are formulas in their header cells (`E1`, `F1`
 ### `Settings`
 | setting | value | meaning |
 |---|---|---|
-| `SITE_URL` | `https://<your-project>.vercel.app/` | Used to build the links. Keep the `/` at the end. |
+| `SITE_URL` | `https://jainam240101.github.io/wedding-save-date/` | Used to build the links. Keep the `/` at the end. |
 | `RSVP_OPEN` | ☑ | Untick to close RSVPs; the site then shows a polite "RSVPs are closed" note. |
 | `RSVP_DEADLINE` | *(blank)* | Optional date; RSVPs close at the end of that day. Blank = no deadline. |
 | `OPEN_MAX_GUESTS` | `2` | For people without a personal link: the most guests they can bring, themselves included. |
@@ -87,11 +87,10 @@ The site reads the URL from `VITE_SHEET_API_URL`.
   VITE_SHEET_API_URL=https://script.google.com/macros/s/AKfy…/exec
   ```
   Restart `npm run dev`. (`.env.local` is not committed.)
-- **For the live site (Vercel):** Vercel project → **Settings → Environment Variables** → add
-  `VITE_SHEET_API_URL` = the `/exec` URL (Production + Preview). Then **Deployments → ⋯ on the latest →
-  Redeploy** (the value is baked in at build time). The URL isn't secret (it's in the site's code anyway).
-- Set **`SITE_URL`** in the `Settings` tab to your Vercel address (e.g. `https://toshita-jainam.vercel.app/`),
-  so the `link` / `whatsapp` columns point there.
+- **For the live site:** GitHub repo → **Settings → Secrets and variables → Actions → Variables** →
+  **New repository variable**: name `VITE_SHEET_API_URL`, value the `/exec` URL. Then run the deploy
+  (Actions → *Deploy to GitHub Pages* → Run workflow). The URL isn't secret (it's in the site's code anyway),
+  so a *variable* is right, not a *secret*.
 
 Without the variable, `npm run dev` uses made-up test guests (mock mode), and a live build shows no names and
 "RSVPs are closed".

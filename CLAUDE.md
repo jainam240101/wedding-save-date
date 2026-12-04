@@ -23,12 +23,11 @@ Vite + React + TypeScript + three.js (@react-three/fiber, drei, postprocessing),
 - Always reference public files through `asset()` from `scene.ts` so the GitHub Pages base path is applied.
 
 ## Deploy
-- **Vercel** (the repo is private, so GitHub Pages isn't free): the project is imported from GitHub;
-  `vercel.json` sets Vite, `npm run build` → `dist`, and cache headers. Every push to `main` deploys
-  production; other branches get preview links. Env var `VITE_SHEET_API_URL` lives in Vercel →
-  Settings → Environment Variables (redeploy after changing it). `VITE_BASE` is unset → `/`.
-- The GitHub Pages workflow (`.github/workflows/deploy.yml`, manual only) is kept for a public repo; it sets
-  `VITE_BASE=/<repo-name>/` and needs Settings → Pages → Source: **GitHub Actions**.
+- **GitHub Pages** (repo is public): https://jainam240101.github.io/wedding-save-date/
+- Deploys are **manual**: Actions tab → "Deploy to GitHub Pages" → Run workflow (pushes do not deploy).
+- One-time: repo Settings → Pages → Source: **GitHub Actions**.
+- The workflow sets `VITE_BASE=/<repo-name>/` automatically (or `/` for a `<user>.github.io` repo).
+- `vercel.json` is kept as a fallback host config (Vite → `dist`, `VITE_BASE` unset → `/`); unused for now.
 
 ## Structure
 - `src/config/scene.ts` — all tunables
